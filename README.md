@@ -1,6 +1,6 @@
 # fatescore
 
-Code for *Does Agreement with Clonal Fate Measure Inferred Cell Dynamics?* (Xuanrui Huang, 2026).
+Code for *Does Agreement with Clonal Fate Measure Inferred Cell Dynamics?* (Xuanrui Huang, 2026; [arXiv:2611.36326](https://arxiv.org/abs/2611.36326)).
 
 Agreement between predicted and lineage-traced (clonal) fate is the test most often used to support
 single-cell dynamics inferred by RNA velocity, optimal transport, flow matching or neural differential
@@ -39,4 +39,13 @@ on a GPU.
 
 ## Citation
 
-Does Agreement with Clonal Fate Measure Inferred Cell Dynamics? Xuanrui Huang. arXiv, 2026.
+Xuanrui Huang. Does Agreement with Clonal Fate Measure Inferred Cell Dynamics? arXiv:2611.36326, 2026. https://arxiv.org/abs/2611.36326
+
+```bibtex
+@article{huang2026clonalfate,
+  title   = {Does Agreement with Clonal Fate Measure Inferred Cell Dynamics?},
+  author  = {Huang, Xuanrui},
+  journal = {arXiv preprint arXiv:2611.36326},
+  year    = {2026}
+}
+```
