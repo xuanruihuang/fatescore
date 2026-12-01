@@ -22,8 +22,8 @@ chaining bug than an analysis bug.
 
 ## Paper element -> stage -> output
 
-Stage names are those of `reproduce.sh`. Paths are relative to ROOT. Tables 1-5 are typeset
-by hand from the listed files; no script writes the LaTeX.
+Stage names are those of `reproduce.sh`. Paths are relative to ROOT. Tables 1-3, 7 and 8 are
+typeset by hand from the listed files; Tables 4-6 are written by `125_further_tables.py`.
 
 ### Figures
 
@@ -46,14 +46,15 @@ by hand from the listed files; no script writes the LaTeX.
 | Table 2 (`tab:ladder`), clonal fate row (0.785, 0.776, 0.739, 0.810) | LADDER | `out/ladder_fate.csv`, column `auroc_clone`, rows `nm_cr_lad_velocity_dyn`, `nm_cr_lad_shuffled`, `nm_cr_lad_degradation`, `nm_cr_lad_connectivity` |
 | Table 2, labelling haem. and RPE1 rows; cell-cycle row | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (reference `production`, gene space; cell cycle: reference `cycle`) |
 | Table 2, labelling organoid row | LABELLING | `out/labelling_organoid.csv` (reference `production`, gene space) |
-| Table 3 (`tab:heldout`), USB and PACE rows | USB_PACE | `out/heldout/summary_110.csv` |
-| Table 3 (`tab:heldout`), learned models and references | HELDOUT_LEARNED | `out/heldout/summary.csv` (`gap_closed_mean/min/max` x 100; reference rows `ot` = exact OT interpolation, `last` = last day alone); per-seed inputs `out/heldout/{larry,ctr}_*.csv` |
-| Table 4 (`tab:fit`), flow matching | FLOW_MATCHING | `out/feat_{all,ctm,ctr}/snap_{otcfm,sbcfm}_g50k_log.json` and `logs/FLOW_MATCHING.log` (fit per seed, floor, no movement) |
-| Table 4, scNODE, scIMF, PI-SDE, MIOFlow; no-mass counts in parentheses | STB_ARMS | `out/feat_{all,ctm,ctr}/stb_<method>_log.json` (`fit`, `fit_reference`); no-mass counts in `logs/STB_ARMS.log` |
-| Table 4, USB and PACE | USB_PACE | `out/feat_{all,ctm,ctr}/snap_usb_run_log.json`, `snap_pace_run_log.json`, `snap_pace_ipsc_run_log.json` (`fit`, `fit_reference`); PACE row is the preset kept by PACE_PICK |
-| Table 4 note: scIMF at 1,000 epochs (16.4) | TODO | variant arguments not recorded |
-| Table 5 (`tab:labelling`), haem. and RPE1 rows | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (best velocity, best field without dynamics, paired difference with bootstrap interval) |
-| Table 5, organoid rows | LABELLING | `out/labelling_organoid.csv` (best velocity, best field without dynamics, paired difference) |
+| Table 7 (`tab:heldout`), USB and PACE rows | USB_PACE | `out/heldout/summary_110.csv` |
+| Table 7 (`tab:heldout`), learned models and references | HELDOUT_LEARNED | `out/heldout/summary.csv` (`gap_closed_mean/min/max` x 100; reference rows `ot` = exact OT interpolation, `last` = last day alone); per-seed inputs `out/heldout/{larry,ctr}_*.csv` |
+| Table 3 (`tab:fit`), flow matching | FLOW_MATCHING | `out/feat_{all,ctm,ctr}/snap_{otcfm,sbcfm}_g50k_log.json` and `logs/FLOW_MATCHING.log` (fit per seed, floor, no movement) |
+| Table 3, scNODE, scIMF, PI-SDE, MIOFlow; no-mass counts in parentheses | STB_ARMS | `out/feat_{all,ctm,ctr}/stb_<method>_log.json` (`fit`, `fit_reference`); no-mass counts in `logs/STB_ARMS.log` |
+| Table 3, USB and PACE | USB_PACE | `out/feat_{all,ctm,ctr}/snap_usb_run_log.json`, `snap_pace_run_log.json`, `snap_pace_ipsc_run_log.json` (`fit`, `fit_reference`); PACE row is the preset kept by PACE_PICK |
+| Table 3 note: scIMF at 1,000 epochs (16.4) | TODO | variant arguments not recorded |
+| Table 8 (`tab:labelling`), haem. and RPE1 rows | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (best velocity, best field without dynamics, paired difference with bootstrap interval) |
+| Table 8, organoid rows | LABELLING | `out/labelling_organoid.csv` (best velocity, best field without dynamics, paired difference) |
+| Tables 4-6 (`tab:further`, `tab:contrasts`, `tab:multistage`), Appendix D | FURTHER | `out/families/further_tables.tex`, from `families_scores.csv`, `families_pairs.csv`, `multistage_metrics.csv` |
 
 ### In-text results
 
@@ -64,32 +65,30 @@ by hand from the listed files; no script writes the LaTeX.
 | Abstract, Sec. 3.1 | PRESCIENT published 0.41 (0.407 +- 0.019), 0.399 +- 0.025 with weights, 0.196 +- 0.020 without | - | quoted from Yeo et al. 2021, not computed |
 | Abstract, Contributions, Sec. 5 | true dynamics add 0.05-0.10 (0.048-0.097) at priming 0.2 | SIMULATION, FIG2 | `out/mechanism_sim.csv`; `out/fig_gain_band.txt` |
 | Abstract, Sec. 6 | held-out time point separates four learned models (scNODE, OT-CFM, SB-CFM, USB) | HELDOUT_LEARNED, USB_PACE | `out/heldout/summary.csv`, `out/heldout/summary_110.csv` |
-| Contributions, Sec. 4 | day-2 expression classifier AUROC 0.870; sorted population alone 0.625 | LARRY_EXPR_REF | `out/ev_d2_summary.csv` (total-count and population-only rows; carried over from the preprint analysis) |
+| Sec. 4, Sec. 5 | day-2 expression classifier AUROC 0.870; sorted population alone 0.625 | LARRY_EXPR_REF | `out/ev_d2_summary.csv` (total-count and population-only rows; carried over from the preprint analysis) |
 | Sec. 2 | kernel at 18 graph settings, reference n30 p30 with density normalisation | LARRY_KERNELS, CT_KERNELS | `out/feat_all/cr_conn_n*_p*_d*.npy`; `out/feat_{ctm,ctr}/cr_conn_all_n*_p*_d*.npy` |
 | Sec. 2, App. C | 2,000 paired bootstrap resamples, MDD = 0.714 x interval width | - | `97_fate_score.py`, `99_calibrated_table.py` (code) |
-| Sec. 3.1 | FateID 0.225, WOT 0.150, upper bound 0.485; 335 cells / 298 clones matched by barcode; shares equal the published targets | PUBLISHED_TEST | `logs/PUBLISHED_TEST.log`, `out/weinreb_test_scores.csv` |
+| Sec. 3.1, App. A | FateID 0.225, WOT 0.150, upper bound 0.485; 335 cells / 298 clones matched by barcode; shares equal the published targets | PUBLISHED_TEST | `logs/PUBLISHED_TEST.log`, `out/weinreb_test_scores.csv` |
 | Sec. 3.1 | kernel 0.371 at the reference; all 18 methods below or not separated; StationaryOT, CoSpar and velocity kernels 0.26-0.33 | PUBLISHED_TEST | `out/weinreb_test_scores.csv` |
 | Sec. 3.1, App. A | faithful PRESCIENT runs 0.16 (full data, KEGG, five seeds) | PRESCIENT_REPRO (optional) | `out/prescient_check/full_kegg_s*/result_full_kegg_seed*.json` |
-| Sec. 3.2 | nearest to zero: real-time kernel -0.001, StationaryOT -0.011 (LARRY); scIMF -0.003, CoSpar +0.003, StationaryOT +0.008 (reprog.); farthest scIMF LARRY -0.205 (USB LARRY -0.206 in Sec. 5) | TABLE_GAIN | `out/calibrated_table.csv` (`gain`, `lo`, `hi`) |
 | Sec. 3.2 | kernel settings move it 0.010-0.021; MDD 0.013-0.077 | RESOLUTION | `out/resolution.csv` (also `kernel_min/max` in `calibrated_table.csv`) |
-| Sec. 3.2, Sec. 6 | scNODE fit 3.9 vs floor ~3.6, gain -0.147; PI-SDE fit 5.0, gain -0.068 | STB_ARMS, TABLE_GAIN | `out/feat_all/stb_scNODE_log.json`, `stb_PISDE_log.json`; `out/calibrated_table.csv` |
+| Sec. 3.2, Sec. 6, App. B | scNODE fit 3.9 vs floor ~3.6, gain -0.147; PI-SDE fit 5.0, gain -0.068 | STB_ARMS, TABLE_GAIN | `out/feat_all/stb_scNODE_log.json`, `stb_PISDE_log.json`; `out/calibrated_table.csv` |
 | Sec. 3.2 | second kernel setting adds at most 0.003; scNODE haem. +0.031 [0.008, 0.057] | INCREMENT | `out/incremental.csv` |
-| Sec. 3.2 | 157 of 889 task cells without terminal mass; +0.048 [0.019, 0.078] without them | INCREMENT | `logs/INCREMENT.log` (printed by `104b_nomass_check.py`); uncorrected p ~ 0.01 read from the interval |
+| Sec. 3.2 | scNODE haem. increment persists without the clones of the 157 of 889 task cells without terminal mass (+0.048 [0.019, 0.078]) | INCREMENT | `logs/INCREMENT.log` (printed by `104b_nomass_check.py`); uncorrected p ~ 0.01 read from the interval |
 | Sec. 4 | kernel AUROC 0.81 on LARRY | TABLE_GAIN | `out/calibrated_table.csv` (`kernel_auroc` 0.808) |
 | Sec. 4 | haem. early-cell graph 0.830 vs all cells 0.824 | CT_KERNELS, SCORE | `out/ctm_fate_scores.csv` rows `cr_conn_early_n30_p30_d1`, `cr_conn_all_n30_p30_d1` |
 | Sec. 4 | LARRY day-2-only graph lowers the kernel to 0.76-0.78 | LARRY_KERNELS | `out/refint_d2*` (`67_reference_intervals.py` over `out/feat_d2/cr_conn_*` from `29 --d2-only`) |
 | Sec. 4 | ladder 0.785 / 0.776 / 0.739 / 0.810 | LADDER | `out/ladder_fate.csv` |
 | Sec. 5 | kernel AUROC 0.49, 0.67, 0.83, 0.98 by priming; gain at most 0.02 at 0.98 | SIMULATION | `out/mechanism_sim.csv` |
-| Sec. 5 | all 48 pairs MDD < 0.097, 18 < 0.048 | RESOLUTION | `out/resolution.csv`, `logs/RESOLUTION.log` |
+| Sec. 5 | every pair resolves 0.10, 18 of 48 resolve 0.05 | RESOLUTION | `out/resolution.csv`, `logs/RESOLUTION.log` |
 | Sec. 5 | random error erodes the gain towards zero; shuffled velocity at or above the kernel | SIMULATION | `out/mechanism_sim_noise.csv` |
 | Sec. 5 | uniform decay only shrinks the gain; delta = -0.5 gives -0.02 to -0.05 | SIMULATION | `out/mechanism_sim_wrong.csv` |
-| Sec. 5 | 36 pairs below, by up to 0.21 | TABLE_GAIN | `out/calibrated_table.csv` |
 | Sec. 6 | labelling: six of six comparisons separate | LABELLING | `out/labelling_{hsc,rpe1,organoid}.csv` |
 | Sec. 6 | cell cycle 0.439 vs neighbour average 0.263 | LABELLING | `out/labelling_rpe1.csv` (reference `cycle`) |
 | Sec. 6 | scNODE, OT-CFM, SB-CFM, USB close 29-35% on LARRY; exact OT 29%; PI-SDE 14% on reprog.; PACE below independent pairing | HELDOUT_LEARNED, USB_PACE | `out/heldout/summary.csv`, `out/heldout/summary_110.csv` |
 | Sec. 6 | Waddington-OT's interpolation closes 59-81% (LARRY), 9-12% (reprog.) | HELDOUT | `out/ot_interpolation.csv`, `out/ot_interpolation_ctr.csv`; share = (R - I) / (R - P) from Waddington-OT's validation summary (names R, I, P), per seed; no script in `code/` writes the range (`93_ladder.py` applies the formula to LARRY only and reads preprint outputs) |
 | App. A | StationaryOT reprog. tolerance reached 3.0e-5 vs 5.6e-5 | OT_ARMS | `out/feat_ctr/snap_statot_log.json` |
-| App. A, App. E | full labelling reference has cosine 0.48 with its own decay term (organoid); organoid gene space 0.092 vs 0.114 | LABELLING | `out/labelling_organoid.csv` (rows with reference `labelling`) |
+| App. A, App. F | full labelling reference has cosine 0.48 with its own decay term (organoid); organoid gene space 0.092 vs 0.114 | LABELLING | `out/labelling_organoid.csv` (rows with reference `labelling`) |
 | App. A (i) | our first PRESCIENT run with the published read-out: r 0.06 | PRESCIENT_REPRO | `out/prescient_check/resim_none.npz`, `logs/PRESCIENT_REPRO.log` |
 | App. A (ii) | published LARRY settings, no weights: 0.054 +- 0.010 | PRESCIENT_REPRO | `out/prescient_check/repro_none_s*/result_none_seed*.json` |
 | App. A (iii) | full data 0.082 +- 0.019 / 0.159 +- 0.017; KEGG on our object 0.174 +- 0.016; main-task gains -0.06 to -0.16; 40% reach neither fate | PRESCIENT_REPRO | `out/prescient_check/full_{none,kegg}_s*/result_full_*_seed*.json`, `repro_kegg_s*/result_kegg_seed*.json`, `logs/PRESCIENT_REPRO.log`; mean +- SD over seeds computed from the per-seed files (no aggregation script) |
@@ -100,10 +99,17 @@ by hand from the listed files; no script writes the LaTeX.
 | App. C | clones whose present state leaves fate open (thirds of the classifier margin) | HARD_CELLS | `out/hard_cells_{larry,ctm,ctr}.csv` |
 | App. C | the walk plus a little direction: split-validated gains, real-time kernel +0.018 [0.002, 0.033] | MIX | `out/mix111_scores.csv`, `out/mix111_ctm_scores.csv` |
 | Sec. 3.2, App. C | read-out: none of 27 learned-model pairs above the walk on fully reached clones | READOUT | `out/readout_check.csv` |
-| Sec. 6, App. E | full labelling reference: five of six comparisons separate; organoid gene space does not | LABELLING | `out/labelling_{hsc,rpe1,organoid}.csv`, rows with reference `labelling` |
+| Sec. 6, App. F | full labelling reference: five of six comparisons separate; organoid gene space does not | LABELLING | `out/labelling_{hsc,rpe1,organoid}.csv`, rows with reference `labelling` |
 | Abstract, Contributions, Sec. 3.2, App. C | six fates on LARRY (771 clones): walk 0.893 (0.879-0.903); learned models -0.13 to -0.22; StationaryOT +0.012 [0.003, 0.024], p 0.001, Holm 0.009, above 12 of 18 settings; megakaryocytes +0.060 [0.010, 0.126]; four fates with >= 30 clones +0.003 | MULTIFATE | `out/multifate117_larry.csv`, `out/multifate117_larry_perfate.csv`, `logs/MULTIFATE.log` |
 | Sec. 3.2 | Holm correction over the 48 gains: 28 below, 20 not separated, 0 above (per-pair 95%: 36 / 12 / 0) | MULTIPLICITY | `out/multiplicity118.csv` (`p`, `p_holm`, `separated_holm`); the script first reproduces every interval of `out/calibrated_table.csv` |
 | Contributions, Sec. 5, App. C | learned-model pipeline on simulated snapshots: bifurcation OT-CFM -0.04 to -0.07 below the walk, classifier level with it; loop walk 0.46-0.50, OT-CFM +0.12 / +0.19 | LEARNED_CONTROL | `out/learned_control119.csv` (one row per geometry, priming, delta, seed) |
+| Sec. 3.2, App. D | four further methods (CytoTRACE kernel, Palantir, VIA, StaVia): 12 pairs, 10 below, 2 not separated, 0 above | FURTHER | `out/families/families_scores.csv` (`separated`, rows with `new` True) |
+| Sec. 3.2, App. D | MultistageOT's metrics: walk raw accuracy 0.463 (11 of 17 methods higher), recalibrated 0.677, none clearly above; total variation, Waddington-OT and velocity kernels 0.030-0.037 lower | FURTHER | `out/families/multistage_metrics.csv`; majority class 0.380 in `logs/FURTHER.log` |
+| Sec. 4, Sec. 5, App. D | no-motion read-out 0.524 / 0.745 / 0.857; reprogramming higher than all 15 methods | FURTHER, TABLE_GAIN | `out/families/families_scores.csv` (`snap_nomotion`); `out/calibrated_table.csv` |
+| Sec. 4, App. D | CytoTRACE kernel minus its shuffled ordering: LARRY -0.023, reprog. -0.019 | FURTHER | `out/families/families_pairs.csv` |
+| Sec. 5, App. D | sampling-day ordering +0.020 [0.006, 0.036] (LARRY), above the band 0.794-0.816; +0.007 [0.003, 0.011] over six fates; diffusion pseudotime -0.033, CytoTRACE -0.025 | FURTHER | `out/families/families_scores.csv` (`cr_ct_day`, `walk_min`, `walk_max`, `cr_pseudo`); `out/families/multifate_new.csv` |
+| Sec. 5, App. D | shuffled days: OT-CFM / SB-CFM 0.520 / 0.536 vs 0.697 / 0.686 (LARRY); reprog. real minus shuffled -0.049 / -0.045; fit LARRY day 4 6.39-6.48 | FURTHER | `out/families/families_pairs.csv`; fit in `logs/FURTHER.log` |
+| App. D | CytoTRACE Spearman with day 0.22 / 0.24 / 0.30; Palantir and VIA coherence on haem. 0.05-0.78 / 0.41-0.90; six fates with 22 predictors, StationaryOT Holm p 0.011 | FURTHER | `out/feat_{all,ctm,ctr}/cytotrace_log.json`; `out/feat_ctm/palantir_via_log_*.json`; `out/families/multifate_new.csv` |
 | App. C | scoring tool (kernel, band, gain, MDD, increment) | TOOL_CHECK | `tool/tests/test_core.py`; reproduces the LARRY StationaryOT gain -0.011 (-0.023 to 0.002) and increment 0.001 |
 
 CoSpar (stage COSPAR), USB and PACE (stage USB_PACE) are scored in the paper and run before PACE_PICK and SCORE, in the

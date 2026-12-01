@@ -61,6 +61,11 @@ ap.add_argument("--tag", default="", help="suffix of the output names, for varia
 ap.add_argument("--fit-n", type=int, default=2000)
 ap.add_argument("--device", default="cuda:0")
 ap.add_argument("--models", default="otcfm,sbcfm")
+ap.add_argument("--shuffle-days", type=int, default=-1,
+                help="train on sampling days permuted across cells with this seed (control without "
+                     "real time; pre-registered 12-01); fit, start cells and read-out keep the real days")
+ap.add_argument("--no-motion", action="store_true",
+                help="no training: read out each start cell where it is (reference without motion)")
 a = ap.parse_args()
 
 from torchcfm.conditional_flow_matching import (  # noqa: E402
@@ -75,7 +80,13 @@ Z = (X - mu) / sd
 day = B.obs["day"].values
 days = sorted(set(day[~np.isnan(day)].tolist()))
 assert len(days) >= 2, days
-by_day = [torch.tensor(Z[day == d]) for d in days]
+day_train = day.copy()
+if a.shuffle_days >= 0:
+    ok = ~np.isnan(day)
+    day_train[ok] = np.random.default_rng(a.shuffle_days).permutation(day[ok])
+    say("training days permuted (seed %d); cells keeping their day %.3f"
+        % (a.shuffle_days, float(np.mean(day_train[ok] == day[ok]))))
+by_day = [torch.tensor(Z[day_train == d]) for d in days]
 state = B.obs["state"].values
 say("cells per day %s; terminal populations %s" % ([int(t.shape[0]) for t in by_day], pops))
 dev = torch.device(a.device)
@@ -213,6 +224,14 @@ x2 = torch.tensor(Z[d2]).to(dev)
 log = dict(pops=pops, steps=a.steps, batch=a.batch, sigma=a.sigma, seeds=a.seeds, k=a.k,
            n_sims=a.n_sims, n_int=a.n_int, n_d2=int(len(d2)), scale=a.scale, clf=a.clf,
            fit_reference=fit_ref)
+if a.no_motion:
+    P = classify(Z[d2][:, None, :])
+    np.save(os.path.join(a.featdir, "snap_nomotion%s.npy" % a.tag), P.astype(np.float32))
+    json.dump(dict(populations=pops, method="no motion"),
+              open(os.path.join(a.featdir, "snap_nomotion%s_log.json" % a.tag), "w"))
+    say("wrote snap_nomotion%s.npy %s" % (a.tag, P.shape))
+    raise SystemExit(0)
+log["shuffle_days"] = a.shuffle_days
 for kind in a.models.split(","):
     Ps, fits = [], []
     for seed in range(a.seeds):

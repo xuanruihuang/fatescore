@@ -486,6 +486,31 @@ s_multifate () {
   OMP_NUM_THREADS=1 $PY -s "$CODE/117_multifate.py" "$FALL" "$LAB" "$OUT/multifate117_larry.csv"
 }
 
+# Further methods and controls (Appendix D; registered before computing). CellRank's CytoTRACE kernel
+# and three orderings in the same kernel (120); Palantir, VIA and StaVia in their own environment
+# (121, 122); OT-CFM and SB-CFM trained on shuffled days, and the no-motion read-out (94); scores and
+# contrasts (123), six fates with the new methods (117), MultistageOT's metrics (124), and the
+# appendix tables (125, Tables 4-6).
+TRAJ_PY=${TRAJ_PY:-$ROOT/ext/env_traj/bin/python}
+s_further_install () {
+  portable "$CODE/install_traj.sh"
+}
+s_further () {
+  mkdir -p "$OUT/traj_input" "$OUT/families"
+  for D in "$CTM_H5 $FCTM ctmulti ctm" "$H5 $FALL larry larry" "$CTR_H5 $FCTR ctmulti ctr"; do
+    set -- $D
+    mt $PY -s "$CODE/120_cytotrace_kernel.py" "$1" "$2" --kind "$3"
+    $PY -s "$CODE/121_traj_prep.py" "$1" "$2" --kind "$3" "$OUT/traj_input/$4.npz"
+    mt $TRAJ_PY -s "$CODE/122_palantir_via.py" "$OUT/traj_input/$4.npz" "$2"
+    gpu mt $OT_PY "$CODE/94_flow_matching_fate.py" "$1" "$2" --no-motion --device cuda:0
+    gpu mt $OT_PY "$CODE/94_flow_matching_fate.py" "$1" "$2" --tag _g50k_shufday --scale global --steps 50000 --device cuda:0 --shuffle-days 0
+  done
+  $PY -s "$CODE/123_score_families.py" "$ROOT" "$OUT/families"
+  OMP_NUM_THREADS=1 $PY -s "$CODE/117_multifate.py" "$FALL" "$LAB" "$OUT/families/multifate_new.csv" "cr_cytotrace=CytoTRACE kernel,snap_palantir=Palantir,snap_via=VIA,snap_stavia=StaVia,cr_ct_day=sampling-day ordering"
+  $PY -s "$CODE/124_multistage_metrics.py" "$H5" "$FALL" "$LAB" "$OUT/families/multistage_metrics.csv"
+  $PY -s "$CODE/125_further_tables.py" "$OUT/families" "$OUT/families/further_tables.tex"
+}
+
 # The six figure files main.tex includes (icml/figures/).
 s_figures_copy () {
   mkdir -p "$ROOT/icml/figures"
@@ -527,6 +552,8 @@ run_stage FIG_CONCEPT      "Figure 1 (113)"                                     
 run_stage FIG_SOURCE       "Figure 4 (115)"                                       s_fig_source
 run_stage READOUT          "learned models on fully reached clones (116)"         s_readout
 run_stage MULTIFATE        "six fates on LARRY (117)"                             s_multifate
+run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
+run_stage FURTHER          "further methods and controls, Appendix D (120-125)"   s_further
 run_stage TERMINAL_SIM     "terminal states; trifurcation and growth (108)"       s_terminal_sim
 run_stage MIX              "the walk plus a little direction (111)"               s_mix
 run_stage HARD_CELLS       "clones whose state leaves fate open (112)"            s_hard_cells

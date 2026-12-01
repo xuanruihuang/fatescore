@@ -14,7 +14,10 @@ bootstrap p-value with Holm's correction over the methods, and, over the 18 walk
 whose paired interval lies entirely above or below the method. Also, from the same resamples: each
 method's gain per fate, and its macro gain over the fates with at least 30 clones.
 
-Usage: 117_multifate.py <featdir> <labels.tsv> <out.csv>   (also writes <out>_perfate.csv)
+Usage: 117_multifate.py <featdir> <labels.tsv> <out.csv> [block=label,...]   (also writes <out>_perfate.csv)
+
+The optional fourth argument adds methods (12-01: CytoTRACE kernel, Palantir, VIA); Holm then
+runs over all methods scored.
 """
 import json
 import os
@@ -36,6 +39,8 @@ METHODS = {"snap_wot": "Waddington-OT", "snap_moscot": "moscot", "snap_statot": 
            "cr_lad_velocity_ss": "CellRank velocity kernel (steady state)",
            "cr_vkck": "CellRank velocity + connectivity kernel",
            "cr_pseudo": "CellRank pseudotime kernel"}
+if len(sys.argv) > 4:
+    METHODS.update(dict(x.split("=", 1) for x in sys.argv[4].split(",")))
 CONN = ["cr_conn_n%d_p%d_d%d" % (n, p, d) for n in (15, 30, 60) for p in (15, 30, 50) for d in (0, 1)]
 
 order = list(json.load(open(os.path.join(FD, "cellrank_log.json")))["terminal_states"].keys())
