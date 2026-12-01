@@ -1,10 +1,12 @@
 """Figure: every method's gain over the walk without direction (CellRank's connectivity kernel) on the
-three lineage data sets, against what the simulation says true dynamics would add at the walk's level.
+three lineage data sets.
 
 Reads out/calibrated_table.csv (99_calibrated_table.py) and out/mechanism_sim.csv
-(98_mechanism_sim.py). The gold wash is the simulated gain of the velocity kernel fed the true
-velocity, at the priming where the walk scores as it does on the real data (priming 0.2, AUROC
-about 0.83), for a fate signal in the dynamics of 0.25 to 1 (mean over seeds). Methods are grouped
+(98_mechanism_sim.py). From the simulation it prints, but no longer draws, the gain of the velocity
+kernel fed the true velocity at the priming where the walk scores as on the real data (priming 0.2,
+AUROC about 0.83), for a fate signal in the dynamics of 0.25 to 1 (mean over seeds); 102_resolution.py
+reads it. The band was drawn until 2026-12-01 and removed after a reader pointed out that a simulated
+gain does not say where true dynamics would sit on real data. Methods are grouped
 and coloured by family; missing methods (no splicing layer) are left blank. Drawn at the printed
 size (figstyle.py).
 
@@ -46,7 +48,6 @@ DS = [("LARRY", "LARRY"), ("CellTag-multi haematopoiesis", "Haematopoiesis"),
 fig, axes = plt.subplots(1, 3, figsize=(fs.TEXT, 4.0), sharey=True, sharex=True)
 for i, (ax, (ds, short)) in enumerate(zip(axes, DS)):
     D = R[R.dataset == ds].set_index("method")
-    ax.axvspan(lo_b, hi_b, color=fs.TRUE_WASH, lw=0, zorder=0)
     fs.walk_line(ax)
     for yy, m in rows:
         if m not in D.index:
@@ -63,8 +64,6 @@ for i, (ax, (ds, short)) in enumerate(zip(axes, DS)):
     ax.set_xticks([-0.2, -0.1, 0, 0.1])
     ax.set_xticklabels(["−0.2", "−0.1", "0", "0.1"])
     fs.clean(ax, left=False)
-axes[0].text((lo_b + hi_b) / 2, rows[0][0] + 1.0, "true\ndynamics", ha="center", va="bottom", fontsize=6.5,
-             color=fs.TRUE_TEXT, linespacing=0.95)
 axes[0].text(-0.005, rows[0][0] + 1.0, "walk", ha="right", va="bottom", fontsize=6.5, color=fs.INK)
 axes[1].set_xlabel("AUROC gain over the walk")
 axes[0].set_yticks([r[0] for r in rows])

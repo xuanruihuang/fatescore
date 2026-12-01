@@ -7,10 +7,10 @@
     Panels (a) and (b) are a schematic drawn from a fixed random layout, not data.
 (c) Data: every method's gain over the walk (clone-level AUROC minus the connectivity kernel) on
     the three lineage-traced data sets, one dot per method coloured by family, from
-    calibrated_table.csv (99); the wash marks the gain that true dynamics carrying fate add in
-    simulation at the walk's level on these data (as in 99b). Drawn at the printed size (figstyle.py).
+    calibrated_table.csv (99). Drawn at the printed size (figstyle.py). (Until 2026-12-01 a wash
+    marked the simulated gain of true dynamics; removed, as in 99b.)
 
-Usage: 113_fig_concept.py <calibrated_table.csv> <band_lo> <band_hi> <out.pdf>
+Usage: 113_fig_concept.py <calibrated_table.csv> <out.pdf>
 """
 import sys
 
@@ -23,7 +23,7 @@ from matplotlib.patches import FancyArrowPatch  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 import figstyle as fs  # noqa: E402
 
-TAB, LO, HI, OUT = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
+TAB, OUT = sys.argv[1], sys.argv[2]
 fs.apply()
 EARLY, FATE_A, FATE_B, EDGE = "#c9c7c1", fs.INK, "#8f8c86", "#e6e4df"
 
@@ -113,7 +113,6 @@ T = pd.read_csv(TAB)
 order = ["LARRY", "CellTag-multi haematopoiesis", "CellTag-multi reprogramming"]
 short = {"LARRY": "LARRY", "CellTag-multi haematopoiesis": "haematopoiesis",
          "CellTag-multi reprogramming": "reprogramming"}
-ax.axvspan(LO, HI, color=fs.TRUE_WASH, lw=0, zorder=0)
 fs.walk_line(ax)
 for k, ds in enumerate(order):
     g = T[T.dataset == ds].sort_values("gain").reset_index(drop=True)
@@ -135,10 +134,8 @@ ax.set_xlim(-0.24, 0.12)
 ax.set_xticks([-0.2, -0.1, 0, 0.1])
 ax.set_xticklabels(["−0.2", "−0.1", "0", "0.1"])
 ax.set_xlabel("gain over the walk (clone-level AUROC)")
-ax.text((LO + HI) / 2, 2.72, "true\ndynamics", ha="center", va="top", fontsize=6.5, color=fs.TRUE_TEXT,
-        linespacing=0.95)
 n_above = int((T.lo > 0).sum())
-ax.text((LO + HI) / 2, -0.5, "%d of %d\nabove" % (n_above, len(T)), ha="center", va="bottom", fontsize=6.5,
+ax.text(0.07, -0.5, "%d of %d\nabove" % (n_above, len(T)), ha="center", va="bottom", fontsize=6.5,
         color=fs.INK)
 fs.clean(ax, left=False)
 fs.panel(ax, "c", "every method against the walk")

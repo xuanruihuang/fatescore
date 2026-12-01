@@ -421,11 +421,7 @@ s_brier () {
 }
 
 s_fig_concept () {
-  local band
-  band=$(sed -n 's/^band \([0-9.]*\)-\([0-9.]*\);.*/\1 \2/p' "$OUT/fig_gain_band.txt")
-  [ -n "$band" ] || { echo "no band in $OUT/fig_gain_band.txt; run FIG2 first" >&2; exit 1; }
-  set -- $band
-  $PY -s "$CODE/113_fig_concept.py" "$OUT/calibrated_table.csv" "$1" "$2" "$OUT/fig_concept.pdf"
+  $PY -s "$CODE/113_fig_concept.py" "$OUT/calibrated_table.csv" "$OUT/fig_concept.pdf"
 }
 
 s_tool_check () {
@@ -511,6 +507,13 @@ s_further () {
   $PY -s "$CODE/125_further_tables.py" "$OUT/families" "$OUT/families/further_tables.tex"
 }
 
+# Pearson r on all three data sets, as a gain over the walk (Appendix C, Table 4; added 2026-12-01
+# after a reader asked whether Pearson and AUROC agree; reads the arrays of the panel and of FURTHER).
+s_pearson () {
+  $PY -s "$CODE/126_pearson.py" "$ROOT" "$OUT/pearson_gain.csv" | tee "$OUT/pearson_gain.log"
+  $PY -s "$CODE/127_pearson_table.py" "$OUT/pearson_gain.csv" "$OUT/pearson_table.tex"
+}
+
 # The six figure files main.tex includes (icml/figures/).
 s_figures_copy () {
   mkdir -p "$ROOT/icml/figures"
@@ -554,6 +557,7 @@ run_stage READOUT          "learned models on fully reached clones (116)"       
 run_stage MULTIFATE        "six fates on LARRY (117)"                             s_multifate
 run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
 run_stage FURTHER          "further methods and controls, Appendix D (120-125)"   s_further
+run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
 run_stage TERMINAL_SIM     "terminal states; trifurcation and growth (108)"       s_terminal_sim
 run_stage MIX              "the walk plus a little direction (111)"               s_mix
 run_stage HARD_CELLS       "clones whose state leaves fate open (112)"            s_hard_cells
