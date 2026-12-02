@@ -541,18 +541,13 @@ s_fields () {
 # Table 7; added 2026-12-02): AUROC, Brier score, accuracy and total variation with and without
 # recalibration (137, with Pearson r from 126), the tables (138), the walk's band over its settings (139);
 # the squared error against the fate share beside total variation, on two fates (140, Appendix C) and on
-# six (141, Appendix D; added 2026-12-03); the binomial likelihood of the sisters' fate counts, alone and on
-# top of the walk (142, Appendix C), with 2,000 resamples and with the 20,000 the paper cites for Holm;
-# the clones that carry its reprogramming estimates (143).
+# six (141, Appendix D; added 2026-12-03).
 s_metrics () {
   $PY -s "$CODE/137_metrics.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/pearson_gain.csv" "$OUT/metrics137.csv"
   $PY -s "$CODE/138_metrics_table.py" "$OUT/metrics137.csv" "$OUT/metrics_table.tex"
   $PY -s "$CODE/139_metrics_band.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/metrics137.csv" "$OUT/metrics_band139.csv"
   $PY -s "$CODE/140_share_score.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/share140.csv"
   $PY -s "$CODE/141_multistage_sq.py" "$H5" "$FALL" "$LAB" "$OUT/families/multistage_sq141.csv"
-  $PY -s "$CODE/142_binomial.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/binomial142.csv"
-  $PY -s "$CODE/142_binomial.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/binomial142_b20k.csv" 20000
-  $PY -s "$CODE/143_reprog_clones.py" "$FCTR" "$OUT/reprog_clones143.csv"
   # Figure 3 again, now with the five-metric strip (stage FIG2 drew it before the metrics existed)
   $PY -s "$CODE/99b_fig_gain.py" "$OUT/calibrated_table.csv" "$OUT/mechanism_sim.csv" "$OUT/fig_gain.pdf" "$OUT/metrics137.csv"
 }
@@ -602,7 +597,7 @@ run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                     
 run_stage FURTHER          "further methods and controls, Appendix D (120-125)"   s_further
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
 run_stage COUNTS           "Table 5, task sizes, settings chosen by fit (128, 129, 131)" s_counts
-run_stage METRICS          "five metrics, Tables 2 and 7, Figure 3 strip, squared error, likelihood (137-143, 99b)" s_metrics
+run_stage METRICS          "five metrics, Tables 2 and 7, Figure 3 strip, squared error (137-141, 99b)" s_metrics
 run_stage FIELDS           "fields without dynamics, LARRY and simulation (130, 132-136)" s_fields
 run_stage TERMINAL_SIM     "terminal states; trifurcation and growth (108)"       s_terminal_sim
 run_stage MIX              "the walk plus a little direction (111)"               s_mix
