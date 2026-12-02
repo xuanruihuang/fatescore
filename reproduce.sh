@@ -445,25 +445,25 @@ s_fig_heldout () {
     "$OUT/fig_heldout_fate.pdf"
 }
 
-# Appendix C: six terminal-state definitions (needs env_gpcca, code/86b_env_gpcca.sh) and the
+# Appendix D: six terminal-state definitions (needs env_gpcca, code/86b_env_gpcca.sh) and the
 # trifurcation and growth simulation (108).
 s_terminal_sim () {
   need "$ROOT/env_gpcca/bin/python" "code/86b_env_gpcca.sh"
   sh "$CODE/run_108.sh"
 }
 
-# Appendix C: the walk plus a little direction, LARRY and haematopoiesis (111).
+# Appendix D: the walk plus a little direction, LARRY and haematopoiesis (111).
 s_mix () {
   GPU=$GPU sh "$CODE/run_111.sh"
   sh "$CODE/run_111_ctm.sh"
 }
 
-# Appendix C: clones whose present state leaves fate open (112).
+# Appendix D: clones whose present state leaves fate open (112).
 s_hard_cells () {
   sh "$CODE/run_112.sh"
 }
 
-# Appendix C: learned models rescored on clones whose cells all reach a scored fate (116).
+# Appendix D: learned models rescored on clones whose cells all reach a scored fate (116).
 s_readout () {
   $PY -s "$CODE/116_readout_check.py" "$OUT" "$OUT/readout_check.csv"
 }
@@ -480,12 +480,12 @@ s_multiplicity () {
     "$OUT/calibrated_table.csv" "$OUT/multiplicity118.csv"
 }
 
-# Appendix C: six fates on LARRY, macro one-versus-rest AUROC (117).
+# Appendix D: six fates on LARRY, macro one-versus-rest AUROC (117).
 s_multifate () {
   OMP_NUM_THREADS=1 $PY -s "$CODE/117_multifate.py" "$FALL" "$LAB" "$OUT/multifate117_larry.csv"
 }
 
-# Further methods and controls (Appendix D; registered before computing). CellRank's CytoTRACE kernel
+# Further methods and controls (Appendix E; registered before computing). CellRank's CytoTRACE kernel
 # and three orderings in the same kernel (120); Palantir, VIA and StaVia in their own environment
 # (121, 122); OT-CFM and SB-CFM trained on shuffled days, and the no-motion read-out (94); scores and
 # contrasts (123), six fates with the new methods (117), MultistageOT's metrics (124), and the
@@ -524,7 +524,7 @@ s_counts () {
   $PY -s "$CODE/131_fit_choice.py" "$ROOT" | tee "$OUT/fit_choice.txt"
 }
 
-# What takes a field without dynamics below the walk (Sections 4-5, Appendix C; added 2026-12-02):
+# What takes a field without dynamics below the walk (Sections 4-5, Appendix D; added 2026-12-02):
 # the global fate axis removed (130), parts of the two controls (132), the softmax scale on LARRY (134),
 # fields with no forward component (133) and the softmax scale (135) in the simulation, and every
 # number the text cites from them (136).
@@ -541,7 +541,7 @@ s_fields () {
 # Table 7; added 2026-12-02): AUROC, Brier score, accuracy and total variation with and without
 # recalibration (137, with Pearson r from 126), the tables (138), the walk's band over its settings (139);
 # the squared error against the fate share beside total variation, on two fates (140, Appendix C) and on
-# six (141, Appendix D; added 2026-12-03).
+# six (141, Appendix E; added 2026-12-03).
 s_metrics () {
   $PY -s "$CODE/137_metrics.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/pearson_gain.csv" "$OUT/metrics137.csv"
   $PY -s "$CODE/138_metrics_table.py" "$OUT/metrics137.csv" "$OUT/metrics_table.tex"
@@ -594,7 +594,7 @@ run_stage FIG_SOURCE       "Figure 4 (115)"                                     
 run_stage READOUT          "learned models on fully reached clones (116)"         s_readout
 run_stage MULTIFATE        "six fates on LARRY (117)"                             s_multifate
 run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
-run_stage FURTHER          "further methods and controls, Appendix D (120-125)"   s_further
+run_stage FURTHER          "further methods and controls, Appendix E (120-125)"   s_further
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
 run_stage COUNTS           "Table 5, task sizes, settings chosen by fit (128, 129, 131)" s_counts
 run_stage METRICS          "five metrics, Tables 2 and 7, Figure 3 strip, squared error (137-141, 99b)" s_metrics

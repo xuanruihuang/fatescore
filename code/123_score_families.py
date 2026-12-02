@@ -1,4 +1,4 @@
-"""Score the further methods and controls (paper Appendix D) exactly as the paper's
+"""Score the further methods and controls (paper Appendix E) exactly as the paper's
 table: clone-level AUROC of the positive-fate share, gain over the walk (connectivity kernel, n30 p30,
 density normalised; the stored array the paper uses) with a paired bootstrap over clones (2,000
 resamples, seed 97, as 97_fate_score.py and 99_calibrated_table.py), minimum detectable difference,

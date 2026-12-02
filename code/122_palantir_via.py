@@ -1,5 +1,5 @@
 """Palantir and VIA (and StaVia) fate probabilities against clonal fate (registered before computing;
-paper Appendix D).
+paper Appendix E).
 
 Input: the walk's principal components, annotations and days (121_traj_prep.py). Each method runs
 its documented pipeline on the first 30 components with its own neighbour graph.

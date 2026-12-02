@@ -1,5 +1,5 @@
 """CellRank's CytoTRACE kernel against clonal fate, with its controls (registered before computing;
-paper Appendix D).
+paper Appendix E).
 
 The object, the 30-neighbour graph on 30 principal components, the annotated terminal
 populations and the absorption solver are those of the walk (LARRY: 29_expression_kernel.py;

@@ -1,4 +1,4 @@
-"""Task definitions in numbers (paper Appendix G): cells and clones of each task, ties, the clones that
+"""Task definitions in numbers (paper Appendix H): cells and clones of each task, ties, the clones that
 enter only one of the two LARRY tasks, the six-fate composition, and task cells that are themselves
 annotated mature on the early day.
 

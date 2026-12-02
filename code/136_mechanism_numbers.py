@@ -3,7 +3,7 @@
 Added 2026-12-02. Reads the outputs of 130_ladder_axis.py, 132_below_walk.py, 133_sim_no_forward.py,
 134_kernel_cost.py and 135_sim_softmax.py and prints the values used in Section 4 ("A field without
 dynamics costs the walk"), Section 5 ("What takes a method below the walk"), the contributions and
-Appendix C ("What a field without dynamics costs").
+Appendix D ("What a field without dynamics costs").
 
 Usage: 136_mechanism_numbers.py <dir with ladder_axis130.csv, below_walk132.csv, sim_no_forward133.csv,
        kernel_cost134.csv, sim_softmax135.csv>
