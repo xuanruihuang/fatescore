@@ -300,10 +300,9 @@ s_resolution () {
   $PY -s "$CODE/102_resolution.py" "$OUT/calibrated_table.csv" "$1" "$2" "$OUT/resolution.csv"
 }
 
-# Figure 3 -> out/fig_mechanism.pdf
+# Figure 5 -> out/fig_mechanism.pdf (the positive control alone since 2026-12-03)
 s_fig3 () {
-  $PY -s "$CODE/103_fig_mechanism.py" "$OUT/mechanism_sim.csv" "$OUT/mechanism_sim_noise.csv" \
-    "$OUT/mechanism_sim_wrong.csv" "$OUT/resolution.csv" "$OUT/fig_mechanism.pdf"
+  $PY -s "$CODE/103_fig_mechanism.py" "$OUT/mechanism_sim.csv" "$OUT/resolution.csv" "$OUT/fig_mechanism.pdf"
 }
 
 # Section 3.2 increment over the kernel -> out/incremental.csv; check of the one positive pair
@@ -438,7 +437,7 @@ s_fig_source () {
     "$OUT/fig_source.pdf"
 }
 
-# Figure 6: held-out time point against the gain over the walk (114).
+# Figure 7: held-out time point against the gain over the walk (114).
 s_fig_heldout () {
   need "$OUT/heldout/summary_110.csv" "stages HELDOUT_LEARNED and USB_PACE"
   $PY -s "$CODE/114_fig_heldout_fate.py" "$OUT/calibrated_table.csv" "$OUT/heldout/summary_110.csv" \
@@ -534,7 +533,10 @@ s_fields () {
   mt $PY -s "$CODE/134_kernel_cost.py" "$H5" "$FALL" "$LAB" "$OUT/kernel_cost134.csv"
   mt $PY -s "$CODE/133_sim_no_forward.py" "$OUT/sim_no_forward133.csv"
   mt $PY -s "$CODE/135_sim_softmax.py" "$OUT/sim_softmax135.csv"
-  $PY -s "$CODE/136_mechanism_numbers.py" "$OUT" | tee "$OUT/mechanism_numbers.txt"
+    $PY -s "$CODE/136_mechanism_numbers.py" "$OUT" | tee "$OUT/mechanism_numbers.txt"
+  # Figure 6 (Section 6; added 2026-12-03): the field without fate on LARRY and the simulated error axes
+  $PY -s "$CODE/144_fig_below.py" "$OUT/kernel_cost134.csv" "$OUT/ladder_fate.csv" "$OUT/mechanism_sim.csv" \
+    "$OUT/mechanism_sim_noise.csv" "$OUT/mechanism_sim_wrong.csv" "$OUT/resolution.csv" "$OUT/fig_below.pdf"
 }
 
 # The 48 pairs on the five metrics of published fate benchmarks (Section 3.2, Table 2; Appendix C,
@@ -552,11 +554,11 @@ s_metrics () {
   $PY -s "$CODE/99b_fig_gain.py" "$OUT/calibrated_table.csv" "$OUT/mechanism_sim.csv" "$OUT/fig_gain.pdf" "$OUT/metrics137.csv"
 }
 
-# The six figure files main.tex includes (icml/figures/).
+# The seven figure files main.tex includes (icml/figures/).
 s_figures_copy () {
   mkdir -p "$ROOT/icml/figures"
   cp "$OUT/fig_concept.pdf" "$OUT/fig_published.pdf" "$OUT/fig_gain.pdf" "$OUT/fig_source.pdf" \
-    "$OUT/fig_mechanism.pdf" "$OUT/fig_heldout_fate.pdf" "$ROOT/icml/figures/"
+    "$OUT/fig_mechanism.pdf" "$OUT/fig_below.pdf" "$OUT/fig_heldout_fate.pdf" "$ROOT/icml/figures/"
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -598,7 +600,7 @@ run_stage FURTHER          "further methods and controls, Appendix E (120-125)" 
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
 run_stage COUNTS           "Table 5, task sizes, settings chosen by fit (128, 129, 131)" s_counts
 run_stage METRICS          "five metrics, Tables 2 and 7, Figure 3 strip, squared error (137-141, 99b)" s_metrics
-run_stage FIELDS           "fields without dynamics, LARRY and simulation (130, 132-136)" s_fields
+run_stage FIELDS           "fields without dynamics, LARRY and simulation, Figure 6 (130, 132-136, 144)" s_fields
 run_stage TERMINAL_SIM     "terminal states; trifurcation and growth (108)"       s_terminal_sim
 run_stage MIX              "the walk plus a little direction (111)"               s_mix
 run_stage HARD_CELLS       "clones whose state leaves fate open (112)"            s_hard_cells
@@ -606,7 +608,7 @@ run_stage PRESCIENT_REPRO  "PRESCIENT reproduction, Appendix A (105)"           
 run_stage LABELLING        "metabolic labelling and cell cycle (91)"              s_labelling
 run_stage HELDOUT          "held-out time point (90)"                             s_heldout
 run_stage HELDOUT_LEARNED  "held-out time point, learned models (106)"            s_heldout_learned
-run_stage FIG_HELDOUT      "Figure 6 (114)"                                       s_fig_heldout
+run_stage FIG_HELDOUT      "Figure 7 (114)"                                        s_fig_heldout
 run_stage TOOL_CHECK       "scoring tool self-check"                              s_tool_check
 run_stage FIGURES_COPY     "figures into icml/figures"                            s_figures_copy
 echo "done; results in $OUT, logs in $LOG, figures in $ROOT/icml/figures"
