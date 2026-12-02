@@ -172,11 +172,18 @@ def fate_mode():
     P_jump = np.zeros((len(X0), K))
     P_flat = np.zeros((len(X0), K))
     n_surv = np.zeros(len(X0))
+    n_unlab, n_end = 0, 0
     T_end = float(T[-1])
     for s in range(a.n_sims):
         E, root = simulate(m, X0, 0.0, T_end, nu, jumps=True, seed=1000 + s)
         if len(E):
-            lab = F.classify(E).argmax(1)
+            # an endpoint with no annotated terminal cell among its neighbours votes for nothing
+            # (until 2026-12-01 argmax sent it to the first population, which is the scored
+            # positive fate on LARRY and haematopoiesis)
+            C = F.classify(E)
+            lab = np.where(C.sum(1) > 0, C.argmax(1), -1)
+            n_unlab += int((lab < 0).sum())
+            n_end += len(lab)
             for j in range(K):
                 cnt = np.bincount(root[lab == j], minlength=len(X0))
                 if j == 0:
@@ -196,7 +203,9 @@ def fate_mode():
     log = dict(method="USB", commit="0cad29b72e2b6c5aa0f81bc77f15d426991b316a", nu=nu, delta=best,
                delta_fits={str(k): v for k, v in fits.items()}, fit_reference=fit_ref, steps=a.steps,
                n_sims=a.n_sims, n_early=int(len(X0)), early_cells_never_surviving=int((n_surv == 0).sum()),
-               rule="majority label over surviving descendants per simulation, averaged over simulations")
+               rule="majority label over surviving descendants per simulation, averaged over simulations; "
+                    "descendants with no annotated terminal neighbour do not vote",
+               unlabelled_endpoint_share=(n_unlab / n_end) if n_end else None)
     F.save(a.featdir, "snap_usb", P_jump, log)
     F.save(a.featdir, "snap_usb_nojump", P_flat, dict(log, rule="jumps off; endpoint fractions averaged"))
     say("early cells never surviving %d of %d; mean probability %s"

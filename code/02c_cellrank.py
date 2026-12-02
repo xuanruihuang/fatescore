@@ -6,7 +6,8 @@ Both kernels are given the same terminal states, the annotated mature
 populations present in the object, so the only difference between them is the
 transition matrix: cosine similarities of the dynamical velocities for the
 velocity kernel, a diffusion pseudotime for the pseudotime kernel. Under graph
-mode "all" the terminal states are day-4/6 cells; under mode "d2" they are the
+mode "all" the terminal states are the cells of the annotated mature populations on every
+day, day 2 included (populations with at least 30 cells); under mode "d2" they are the
 mature cells already present at day 2.
 
 The absorption probabilities are solved here rather than through

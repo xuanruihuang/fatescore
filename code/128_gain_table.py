@@ -1,0 +1,69 @@
+"""LaTeX table of the 48 method-data set gains of Fig. 3 (main.tex, Appendix "Scoring tool and statistics").
+
+Reads out/calibrated_table.csv (99_calibrated_table.py) and writes gain_table.tex, pasted into main.tex
+unchanged, so that the counts in the text (36 below, 12 not separated, minimum detectable differences)
+can be checked from numbers rather than from the figure. Also prints the counts.
+
+Usage: 128_gain_table.py <calibrated_table.csv> <out.tex>
+"""
+import csv
+import sys
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+BS = chr(92)
+EOL = " " + BS + BS
+SETS = ["LARRY", "CellTag-multi haematopoiesis", "CellTag-multi reprogramming"]
+ORDER = [("StationaryOT", "StationaryOT"), ("Waddington-OT", "Waddington-OT"), ("CoSpar", "CoSpar"),
+         ("moscot", "moscot"), ("PI-SDE", "PI-SDE"), ("PRESCIENT", "PRESCIENT"), ("OT-CFM", "OT-CFM"),
+         ("SB-CFM", "SB-CFM"), ("scNODE", "scNODE"), ("MIOFlow", "MIOFlow"), ("PACE", "PACE"),
+         ("scIMF", "scIMF"), ("USB", "USB"), ("CellRank real-time kernel", "real-time kernel"),
+         ("CellRank velocity kernel (dynamical)", "velocity kernel"),
+         ("CellRank velocity + connectivity kernel", "velocity + connectivity"),
+         ("CellRank pseudotime kernel", "pseudotime kernel"),
+         ("CellRank velocity kernel (steady state)", "velocity, steady state")]
+R = {(r["dataset"], r["method"]): r for r in csv.DictReader(open(SRC, encoding="utf-8"))}
+assert len(R) == 48 and all(m in [k[1] for k in R] for m, _ in ORDER)
+
+
+def n(x, d=3):
+    v = round(float(x), d)
+    if v == 0:
+        v = 0.0
+    return "$%.*f$" % (d, v)
+
+
+rows = []
+for key, lab in ORDER:
+    cells = []
+    for s in SETS:
+        r = R.get((s, key))
+        cells += ([n(r["auroc_clone"]), "%s [%s, %s]" % (n(r["gain"]), n(r["lo"]), n(r["hi"])), n(r["mdd"])]
+                  if r else ["--", "", ""])
+    rows.append("%s & %s%s" % (lab, " & ".join(cells), EOL))
+w = [next(r for (s, _), r in R.items() if s == ds) for ds in SETS]
+L = [BS + "begin{table}[h]", BS + "centering", BS + "scriptsize", BS + "setlength{" + BS + "tabcolsep}{2pt}"]
+L.append(BS + ("caption{The 48 method--data set pairs of Fig.~" + BS + "ref{fig:gain}: clone-level AUROC, gain over "
+         "the walk (95" + BS + "%% paired bootstrap over clones) and minimum detectable difference (MDD). "
+         "Walk: %s, %s and %s; over its 18 graph settings %s--%s, %s--%s and %s--%s. Velocity kernels need "
+         "a splicing layer, which CellTag-multi lacks.}") % (
+             n(w[0]["kernel_auroc"]), n(w[1]["kernel_auroc"]), n(w[2]["kernel_auroc"]),
+             n(w[0]["kernel_min"]), n(w[0]["kernel_max"]), n(w[1]["kernel_min"]), n(w[1]["kernel_max"]),
+             n(w[2]["kernel_min"]), n(w[2]["kernel_max"])))
+L.append(BS + "label{tab:gain}")
+L.append(BS + "begin{tabular}{@{}lrlrrlrrlr@{}}")
+L.append(BS + "toprule")
+L.append(" & " + BS + "multicolumn{3}{c}{LARRY} & " + BS + "multicolumn{3}{c}{CellTag-multi haem.} & "
+         + BS + "multicolumn{3}{c}{CellTag-multi reprog.}" + EOL)
+L.append(" & AUROC & gain & MDD & AUROC & gain & MDD & AUROC & gain & MDD" + EOL)
+L.append(BS + "midrule")
+L += rows
+L += [BS + "bottomrule", BS + "end{tabular}", BS + "end{table}"]
+open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(L) + "\n")
+v = list(R.values())
+print("wrote", OUT)
+print("pairs %d; below %d; not separated %d; above %d" % (
+    len(v), sum(r["separated"] == "below" for r in v), sum(r["separated"] == "not separated" for r in v),
+    sum(r["separated"] == "above" for r in v)))
+md = [float(r["mdd"]) for r in v]
+print("MDD %.3f-%.3f; resolve 0.05: %d; resolve 0.10: %d" % (min(md), max(md), sum(m <= 0.05 for m in md),
+                                                          sum(m <= 0.10 for m in md)))

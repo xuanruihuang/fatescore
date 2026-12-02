@@ -1,6 +1,7 @@
 #!/bin/bash
 # Reproduce every figure, table and in-text number of the ICML submission
-# "Does Agreement with Clonal Fate Measure Inferred Cell Dynamics?" (icml/main.tex).
+# "Do Machine Learning Methods Beat a Random Walk on Cell Fate Benchmarks?" (icml/main.tex;
+# arXiv v1 was titled "Does Agreement with Clonal Fate Measure Inferred Cell Dynamics?").
 #
 #   bash reproduce.sh [ROOT]
 #
@@ -398,6 +399,8 @@ s_cospar () {
 # USB and PACE (110): fate on the three data sets and the held-out time point. Their environments
 # (ext/env_usb, ext/env_pace) and clones (USB commit 0cad29b, no licence; PACE commit 5f5a10e) are
 # set up by hand as described in REPRODUCE.md. The runners take one GPU id per parallel chain.
+# USB's read-out was corrected on 2026-12-01: a descendant with no annotated neighbour no longer votes
+# (it used to count for the first population, the scored fate on LARRY and haematopoiesis).
 s_usb_pace () {
   need "$ROOT/ext/env_usb/bin/python" "REPRODUCE.md, USB environment"
   need "$ROOT/ext/env_pace/bin/python" "REPRODUCE.md, PACE environment"
@@ -507,11 +510,31 @@ s_further () {
   $PY -s "$CODE/125_further_tables.py" "$OUT/families" "$OUT/families/further_tables.tex"
 }
 
-# Pearson r on all three data sets, as a gain over the walk (Appendix C, Table 4; added 2026-12-01
+# Pearson r on all three data sets, as a gain over the walk (Appendix C, Table 5; added 2026-12-01
 # after a reader asked whether Pearson and AUROC agree; reads the arrays of the panel and of FURTHER).
 s_pearson () {
   $PY -s "$CODE/126_pearson.py" "$ROOT" "$OUT/pearson_gain.csv" | tee "$OUT/pearson_gain.log"
   $PY -s "$CODE/127_pearson_table.py" "$OUT/pearson_gain.csv" "$OUT/pearson_table.tex"
+}
+
+# Counts and tables quoted in the text: Table 4 (128), task sizes (129), settings chosen by fit (131).
+s_counts () {
+  $PY -s "$CODE/128_gain_table.py" "$OUT/calibrated_table.csv" "$OUT/gain_table.tex"
+  $PY -s "$CODE/129_task_counts.py" "$ROOT" | tee "$OUT/task_counts.txt"
+  $PY -s "$CODE/131_fit_choice.py" "$ROOT" | tee "$OUT/fit_choice.txt"
+}
+
+# What takes a field without dynamics below the walk (Sections 4-5, Appendix C; added 2026-12-02):
+# the global fate axis removed (130), parts of the two controls (132), the softmax scale on LARRY (134),
+# fields with no forward component (133) and the softmax scale (135) in the simulation, and every
+# number the text cites from them (136).
+s_fields () {
+  mt $PY -s "$CODE/130_ladder_axis.py" "$H5" "$FALL" "$LAB" "$OUT/ladder_axis130.csv"
+  mt $PY -s "$CODE/132_below_walk.py" "$H5" "$FALL" "$LAB" "$OUT/below_walk132.csv"
+  mt $PY -s "$CODE/134_kernel_cost.py" "$H5" "$FALL" "$LAB" "$OUT/kernel_cost134.csv"
+  mt $PY -s "$CODE/133_sim_no_forward.py" "$OUT/sim_no_forward133.csv"
+  mt $PY -s "$CODE/135_sim_softmax.py" "$OUT/sim_softmax135.csv"
+  $PY -s "$CODE/136_mechanism_numbers.py" "$OUT" | tee "$OUT/mechanism_numbers.txt"
 }
 
 # The six figure files main.tex includes (icml/figures/).
@@ -558,6 +581,8 @@ run_stage MULTIFATE        "six fates on LARRY (117)"                           
 run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
 run_stage FURTHER          "further methods and controls, Appendix D (120-125)"   s_further
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
+run_stage COUNTS           "Table 4, task sizes, settings chosen by fit (128, 129, 131)" s_counts
+run_stage FIELDS           "fields without dynamics, LARRY and simulation (130, 132-136)" s_fields
 run_stage TERMINAL_SIM     "terminal states; trifurcation and growth (108)"       s_terminal_sim
 run_stage MIX              "the walk plus a little direction (111)"               s_mix
 run_stage HARD_CELLS       "clones whose state leaves fate open (112)"            s_hard_cells

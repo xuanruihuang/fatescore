@@ -3,7 +3,7 @@
 Fate task (as 100_sctimebench_fate.py): the shared object of 41_ot_fate.build (this directory's
 highly variable genes, log-normalised, 30-component PCA), all sampling days; each early cell is
 carried forward by the trained model to the last day, and the endpoint is classified by the
-fraction of its k = 20 nearest annotated last-day cells in each terminal population. Training is
+fraction of its k = 20 nearest last-day cells (annotated or not) in each terminal population. Training is
 checked without clonal labels: first-day cells carried to each later day, W2 against real cells,
 next to the same-day floor and the earlier day itself (the same references and cells as 100).
 

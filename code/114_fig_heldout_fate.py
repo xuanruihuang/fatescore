@@ -21,6 +21,7 @@ MAP = {"scNODE": "scNODE", "OT-CFM": "otcfm", "SB-CFM": "sbcfm", "PI-SDE": "PISD
        "MIOFlow": "MIOFlow", "USB": "usb", "PACE": "pace_ipsc"}
 PANELS = [("LARRY", "larry", "a", "LARRY"), ("CellTag-multi reprogramming", "ctr", "b", "Reprogramming")]
 OFF = {("LARRY", "SB-CFM"): (-5, 3, "right"), ("LARRY", "OT-CFM"): (5, 4, "left"),
+       ("LARRY", "USB"): (-5, 7, "right"),
        ("LARRY", "scNODE"): (6, -3, "left"),
        ("CellTag-multi reprogramming", "OT-CFM"): (6, -11, "left"),
        ("CellTag-multi reprogramming", "SB-CFM"): (3, 5, "left")}

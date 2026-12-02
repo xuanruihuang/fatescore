@@ -13,9 +13,10 @@ Both are trained across the sampling days in the 30-component PCA of the same ob
 every other method uses (41_ot_fate.build), consecutive days as the marginals of one
 time axis (day 2 -> 4 on t in [0, 1], day 4 -> 6 on [1, 2]). Fate as in PRESCIENT
 (43_prescient_fate.py): every day-2 cell is simulated forward to day 6 and each
-endpoint is classified by its nearest observed cells (k = 10); the fate probability
-is the fraction of endpoints (SDE) or of the endpoint's neighbours (ODE) in each
-terminal population. Three training seeds, probabilities averaged.
+endpoint is classified by its k = 20 nearest observed cells of the last day (annotated or not;
+cells outside the terminal populations count among the 20 but carry no probability); the fate
+probability is the share of the neighbours in each terminal population, averaged over endpoints
+(one per cell for ODE, 50 for SDE). Three training seeds, probabilities averaged.
 
 Writes snap_otcfm.npy and snap_sbcfm.npy (one row per day-2 cell, one column per
 terminal population in the order of the directory's cellrank log) and a json log.

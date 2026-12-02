@@ -13,7 +13,8 @@ pre-registered. Predictors and the walk are the stored arrays the paper scores (
 Pearson r over task cells (the unit of the published LARRY benchmark). Paired bootstrap over clones
 (2,000 resamples, seed 97): each resample draws clones with replacement and weights every task cell
 by its clone's count; the gain is r(method) - r(walk) in each resample. Minimum detectable difference
-0.714 x interval width; two-sided bootstrap p-value for Holm over the panel's 48 pairs. Walk band: r
+0.714 x interval width; two-sided bootstrap p-value (at least 1/2,000, as 117 and 118) for Holm over
+the panel's 48 pairs. Walk band: r
 at its 18 graph settings. Also printed: the cell-level Spearman correlation (point estimate) and the
 quartiles of the walk's predictions, which explain where Pearson and AUROC part.
 
@@ -117,7 +118,7 @@ for ds, sub, pos, ref, pat in DS:
             x = share(k)[it]
             r, d = wr(one, x, y)[0], wr(W, x, y) - b0
             lo, hi = np.percentile(d, [2.5, 97.5])
-            p = min(1.0, 2 * min((d <= 0).mean(), (d >= 0).mean()))
+            p = max(min(1.0, 2 * min((d <= 0).mean(), (d >= 0).mean())), 1.0 / len(d))   # as 117, 118
             rows.append(dict(dataset=ds, group=group, method=lab, key=k, r=r, walk_r=r0,
                              rho=spearmanr(x, y)[0], walk_rho=rho0,
                              walk_min=min(band), walk_max=max(band), n_band=len(band), gain=r - r0,
