@@ -340,7 +340,7 @@ s_prescient_repro () {
   # mean +- SD over seeds: from the result_*_seed<k>.json files (no aggregation script).
 }
 
-# Section 6 and Tables 2/5: labelling velocity and the measured cell cycle (env_dyn).
+# Section 7 and Tables 2/5: labelling velocity and the measured cell cycle (env_dyn).
 s_labelling () {
   local L=$DATA/labelling
   need "$L/hsc_small.h5ad" "dynamo sample data hematopoiesis_raw (header, item 7)"
@@ -360,7 +360,7 @@ s_labelling () {
     --recipe organoid_tutorial --time-scale 60 --embed-cols rotated_umap1,rotated_umap2 --jobs 8
 }
 
-# Section 6, held-out time point (Waddington-OT's validation routine; 3,000 cells per day, three
+# Section 7, held-out time point (Waddington-OT's validation routine; 3,000 cells per day, three
 # seeds): LARRY day 4 from days 2 and 6; reprogramming day 12 from days 3 and 21.
 s_heldout () {
   mt $OT_PY "$CODE/90_ot_interpolation.py" "$H5" "$FALL" "$OUT/ot_interpolation.csv"
@@ -468,7 +468,7 @@ s_readout () {
   $PY -s "$CODE/116_readout_check.py" "$OUT" "$OUT/readout_check.csv"
 }
 
-# Section 5: the learned-model pipeline (OT-CFM, carry forward, 20-NN read-out) on simulated
+# Sections 5-6: the learned-model pipeline (OT-CFM, carry forward, 20-NN read-out) on simulated
 # snapshots, against the walk, the true-velocity kernel and a state classifier (119; one GPU).
 s_learned_control () {
   gpu mt $OT_PY -s "$CODE/119_learned_control.py" "$OUT/learned_control119.csv" --device cuda:0
@@ -524,7 +524,7 @@ s_counts () {
   $PY -s "$CODE/131_fit_choice.py" "$ROOT" | tee "$OUT/fit_choice.txt"
 }
 
-# What takes a field without dynamics below the walk (Sections 4-5, Appendix D; added 2026-12-02):
+# What takes a field without dynamics below the walk (Section 6, Appendix D; added 2026-12-02):
 # the global fate axis removed (130), parts of the two controls (132), the softmax scale on LARRY (134),
 # fields with no forward component (133) and the softmax scale (135) in the simulation, and every
 # number the text cites from them (136).
