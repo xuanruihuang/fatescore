@@ -23,8 +23,8 @@ chaining bug than an analysis bug.
 ## Paper element -> stage -> output
 
 Stage names are those of `reproduce.sh`. Paths are relative to ROOT. Tables 1-3, 7 and 8 are
-typeset by hand from the listed files; Table 4 is written by `128_gain_table.py`, Table 5 by `127_pearson_table.py` and Tables 6-8 by
-`125_further_tables.py`.
+typeset by hand from the listed files; Tables 2 and 7 are written by `138_metrics_table.py`, Table 5 by `128_gain_table.py`, Table 6 by
+`127_pearson_table.py` and Tables 8-10 by `125_further_tables.py`.
 
 ### Figures
 
@@ -44,20 +44,21 @@ typeset by hand from the listed files; Table 4 is written by `128_gain_table.py`
 | Table 1 (`tab:setup`): LARRY 567 clones / 293 neutrophil-dominated | TABLE_GAIN | `out/calibrated_table.csv` (`n_clones`, `n_pos`, LARRY rows) |
 | Table 1: CellTag-multi haem. 667 / 533; reprog. 304 / 112 | CTM_BUILD, CTR_BUILD, SCORE | `out/ctm_fate_scores.csv`, `out/ctr_fate_scores.csv` (`n_clones`, `n_pos_clones`); also printed in `logs/CTM_BUILD.log`, `logs/CTR_BUILD.log` |
 | Table 1: methods and data sets | - | text |
-| Table 2 (`tab:ladder`), clonal fate row (0.785, 0.776, 0.739, 0.810) | LADDER | `out/ladder_fate.csv`, column `auroc_clone`, rows `nm_cr_lad_velocity_dyn`, `nm_cr_lad_shuffled`, `nm_cr_lad_degradation`, `nm_cr_lad_connectivity` |
-| Table 2, labelling haem. and RPE1 rows; cell-cycle row | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (reference `production`, gene space; cell cycle: reference `cycle`) |
-| Table 2, labelling organoid row | LABELLING | `out/labelling_organoid.csv` (reference `production`, gene space) |
-| Table 9 (`tab:heldout`), USB and PACE rows | USB_PACE | `out/heldout/summary_110.csv` |
-| Table 9 (`tab:heldout`), learned models and references | HELDOUT_LEARNED | `out/heldout/summary.csv` (`gap_closed_mean/min/max` x 100; reference rows `ot` = exact OT interpolation, `last` = last day alone); per-seed inputs `out/heldout/{larry,ctr}_*.csv` |
-| Table 3 (`tab:fit`), flow matching | FLOW_MATCHING | `out/feat_{all,ctm,ctr}/snap_{otcfm,sbcfm}_g50k_log.json` and `logs/FLOW_MATCHING.log` (fit per seed, floor, no movement) |
-| Table 3, scNODE, scIMF, PI-SDE, MIOFlow; no-mass counts in parentheses | STB_ARMS | `out/feat_{all,ctm,ctr}/stb_<method>_log.json` (`fit`, `fit_reference`); no-mass counts in `logs/STB_ARMS.log` |
-| Table 3, USB and PACE | USB_PACE | `out/feat_{all,ctm,ctr}/snap_usb_run_log.json`, `snap_pace_run_log.json`, `snap_pace_ipsc_run_log.json` (`fit`, `fit_reference`); PACE row is the preset kept by PACE_PICK |
-| Table 3 note: scIMF at 1,000 epochs (16.4) | TODO | variant arguments not recorded |
-| Table 10 (`tab:labelling`), haem. and RPE1 rows | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (best velocity, best field without dynamics, paired difference with bootstrap interval) |
-| Table 10, organoid rows | LABELLING | `out/labelling_organoid.csv` (best velocity, best field without dynamics, paired difference) |
-| Table 4 (`tab:gain`), Appendix C | TABLE_GAIN, COUNTS | `out/gain_table.tex`, from `out/calibrated_table.csv` (`128_gain_table.py`); pasted unchanged |
-| Table 5 (`tab:pearson`), Appendix C | PEARSON | `out/pearson_table.tex`, from `out/pearson_gain.csv` (`126_pearson.py`, `127_pearson_table.py`); pasted unchanged |
-| Tables 6-8 (`tab:further`, `tab:contrasts`, `tab:multistage`), Appendix D | FURTHER | `out/families/further_tables.tex`, from `families_scores.csv`, `families_pairs.csv`, `multistage_metrics.csv` |
+| Table 3 (`tab:ladder`), clonal fate row (0.785, 0.776, 0.739, 0.810) | LADDER | `out/ladder_fate.csv`, column `auroc_clone`, rows `nm_cr_lad_velocity_dyn`, `nm_cr_lad_shuffled`, `nm_cr_lad_degradation`, `nm_cr_lad_connectivity` |
+| Table 3, labelling haem. and RPE1 rows; cell-cycle row | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (reference `production`, gene space; cell cycle: reference `cycle`) |
+| Table 3, labelling organoid row | LABELLING | `out/labelling_organoid.csv` (reference `production`, gene space) |
+| Table 11 (`tab:heldout`), USB and PACE rows | USB_PACE | `out/heldout/summary_110.csv` |
+| Table 11 (`tab:heldout`), learned models and references | HELDOUT_LEARNED | `out/heldout/summary.csv` (`gap_closed_mean/min/max` x 100; reference rows `ot` = exact OT interpolation, `last` = last day alone); per-seed inputs `out/heldout/{larry,ctr}_*.csv` |
+| Table 4 (`tab:fit`), flow matching | FLOW_MATCHING | `out/feat_{all,ctm,ctr}/snap_{otcfm,sbcfm}_g50k_log.json` and `logs/FLOW_MATCHING.log` (fit per seed, floor, no movement) |
+| Table 4, scNODE, scIMF, PI-SDE, MIOFlow; no-mass counts in parentheses | STB_ARMS | `out/feat_{all,ctm,ctr}/stb_<method>_log.json` (`fit`, `fit_reference`); no-mass counts in `logs/STB_ARMS.log` |
+| Table 4, USB and PACE | USB_PACE | `out/feat_{all,ctm,ctr}/snap_usb_run_log.json`, `snap_pace_run_log.json`, `snap_pace_ipsc_run_log.json` (`fit`, `fit_reference`); PACE row is the preset kept by PACE_PICK |
+| Table 4 note: scIMF at 1,000 epochs (16.4) | TODO | variant arguments not recorded |
+| Table 12 (`tab:labelling`), haem. and RPE1 rows | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (best velocity, best field without dynamics, paired difference with bootstrap interval) |
+| Table 12, organoid rows | LABELLING | `out/labelling_organoid.csv` (best velocity, best field without dynamics, paired difference) |
+| Table 2 (`tab:metrics`), Section 3.2; Table 7 (`tab:metricsds`), Appendix C | METRICS | `out/metrics_table.tex`, from `out/metrics137.csv` (`137_metrics.py`, `138_metrics_table.py`); pasted unchanged |
+| Table 5 (`tab:gain`), Appendix C | TABLE_GAIN, COUNTS | `out/gain_table.tex`, from `out/calibrated_table.csv` (`128_gain_table.py`); pasted unchanged |
+| Table 6 (`tab:pearson`), Appendix C | PEARSON | `out/pearson_table.tex`, from `out/pearson_gain.csv` (`126_pearson.py`, `127_pearson_table.py`); pasted unchanged |
+| Tables 8-10 (`tab:further`, `tab:contrasts`, `tab:multistage`), Appendix D | FURTHER | `out/families/further_tables.tex`, from `families_scores.csv`, `families_pairs.csv`, `multistage_metrics.csv` |
 
 ### In-text results
 
@@ -76,7 +77,7 @@ typeset by hand from the listed files; Table 4 is written by `128_gain_table.py`
 | Sec. 3.1, App. A | faithful PRESCIENT runs 0.16 (full data, KEGG, five seeds) | PRESCIENT_REPRO (optional) | `out/prescient_check/full_kegg_s*/result_full_kegg_seed*.json` |
 | Sec. 3.2 | kernel settings move it 0.010-0.021; MDD 0.013-0.077 | RESOLUTION | `out/resolution.csv` (also `kernel_min/max` in `calibrated_table.csv`) |
 | Sec. 6, Sec. 7, App. B | held-out day of LARRY: scNODE best (35%), fate gain -0.147; PI-SDE best learned model on fate (-0.068), below independent pairing (-10%); App. B fit: USB 3.72 / 3.90, scNODE 3.88 / 3.75 | STB_ARMS, USB_PACE, HELDOUT_LEARNED, TABLE_GAIN | `out/feat_all/stb_scNODE_log.json`, `stb_PISDE_log.json`; `out/calibrated_table.csv` |
-| Sec. 3.2 | second kernel setting adds at most 0.003; scNODE haem. +0.031 [0.008, 0.057] | INCREMENT | `out/incremental.csv` |
+| Sec. 3.2, App. C | second kernel setting adds at most 0.003; scNODE haem. +0.031 [0.008, 0.057]; 11 of 48 pairs worse than the walk alone | INCREMENT | `out/incremental.csv` |
 | Sec. 4 | kernel AUROC 0.81 on LARRY | TABLE_GAIN | `out/calibrated_table.csv` (`kernel_auroc` 0.808) |
 | Sec. 4 | haem. early-cell graph 0.830 vs all cells 0.824 | CT_KERNELS, SCORE | `out/ctm_fate_scores.csv` rows `cr_conn_early_n30_p30_d1`, `cr_conn_all_n30_p30_d1` |
 | Sec. 4 | LARRY day-2-only graph lowers the kernel to 0.76-0.78 | LARRY_KERNELS | `out/refint_d2*` (`67_reference_intervals.py` over `out/feat_d2/cr_conn_*` from `29 --d2-only`) |
@@ -122,6 +123,8 @@ typeset by hand from the listed files; Table 4 is written by `128_gain_table.py`
 | Sec. 7 | walk 0.808 / 0.824 / 0.841, band up to 0.021; detectable gain about 0.02 for predictions close to the walk, 0.05-0.08 otherwise; megakaryocytes +0.060; real-time mix +0.016 | TABLE_GAIN, RESOLUTION, MULTIFATE, MIX | `out/calibrated_table.csv` (`mdd`), `out/resolution.csv`, `out/multifate117_larry_perfate.csv`, `out/mix111_scores.csv` |
 | App. B | settings compared by fit: OT-CFM / SB-CFM g50k best (3.99 / 4.22); PACE preset per data set; USB growth 10 (LARRY), 15 (haem., reprog.) | COUNTS | `out/fit_choice.txt` (`131_fit_choice.py`) |
 | App. G | task sizes, terminal states, read-outs, simulations, day-2 classifier, couplings, CellRank kernels | COUNTS and the method stages | `out/task_counts.txt` (`129_task_counts.py`); method logs as in the rows above |
+| Abstract, Contributions, Sec. 3, Sec. 3.2, App. C | five metrics on the 48 pairs (below / n.s. / above; above after Holm): AUROC 36/12/0 (0), Pearson r 30/18/0 (0), recalibrated Brier 24/24/0 (0), accuracy 11/36/1 (0), total variation 31/12/5 (1: dynamical velocity kernel, LARRY, +0.013); real-time kernel LARRY accuracy +0.048 [0.007, 0.086]; total variation +0.009 to +0.013; no learned model above on any metric; velocity kernel LARRY AUROC -0.021 | METRICS | `out/metrics137.csv`, `logs/METRICS.log` |
+| Sec. 3.2, App. C | the six pairs above the walk exceed all 18 walk settings (margins 0.003-0.011 in total variation, 0.030 in accuracy); a second walk setting differs by 0.005-0.008 in total variation; raw walk accuracy 0.53 (LARRY), raw Brier 0.262 (haem.) | METRICS | `out/metrics_band139.csv`, `out/metrics137.csv` |
 | App. C | scoring tool (kernel, band, gain, MDD, increment) | TOOL_CHECK | `tool/tests/test_core.py`; reproduces the LARRY StationaryOT gain -0.011 (-0.023 to 0.002) and increment 0.001 |
 
 CoSpar (stage COSPAR), USB and PACE (stage USB_PACE) are scored in the paper and run before PACE_PICK and SCORE, in the
@@ -163,7 +166,7 @@ live ones (largest difference 1.6e-8). Method-training stages were not rerun.
 
 Written as commented TODOs in `reproduce.sh` (arguments not recoverable from docstrings or
 `README.md`):
-- `100_sctimebench_fate.py` scIMF 1,000-epoch variant (Table 3 note): `--set`/`--tag` not recorded.
+- `100_sctimebench_fate.py` scIMF 1,000-epoch variant (Table 4 note): `--set`/`--tag` not recorded.
 - Input preparation not scripted in `code/`: `data/labelling/{hsc_small,hsc_published_velocity,
   rpe1_small,organoid_small}.h5ad` (from dynamo's sample data); `data/kegg/*.csv` (KEGG REST mmu04110, mmu04210).
 

@@ -510,14 +510,14 @@ s_further () {
   $PY -s "$CODE/125_further_tables.py" "$OUT/families" "$OUT/families/further_tables.tex"
 }
 
-# Pearson r on all three data sets, as a gain over the walk (Appendix C, Table 5; added 2026-12-01
+# Pearson r on all three data sets, as a gain over the walk (Appendix C, Table 6; added 2026-12-01
 # after a reader asked whether Pearson and AUROC agree; reads the arrays of the panel and of FURTHER).
 s_pearson () {
   $PY -s "$CODE/126_pearson.py" "$ROOT" "$OUT/pearson_gain.csv" | tee "$OUT/pearson_gain.log"
   $PY -s "$CODE/127_pearson_table.py" "$OUT/pearson_gain.csv" "$OUT/pearson_table.tex"
 }
 
-# Counts and tables quoted in the text: Table 4 (128), task sizes (129), settings chosen by fit (131).
+# Counts and tables quoted in the text: Table 5 (128), task sizes (129), settings chosen by fit (131).
 s_counts () {
   $PY -s "$CODE/128_gain_table.py" "$OUT/calibrated_table.csv" "$OUT/gain_table.tex"
   $PY -s "$CODE/129_task_counts.py" "$ROOT" | tee "$OUT/task_counts.txt"
@@ -535,6 +535,15 @@ s_fields () {
   mt $PY -s "$CODE/133_sim_no_forward.py" "$OUT/sim_no_forward133.csv"
   mt $PY -s "$CODE/135_sim_softmax.py" "$OUT/sim_softmax135.csv"
   $PY -s "$CODE/136_mechanism_numbers.py" "$OUT" | tee "$OUT/mechanism_numbers.txt"
+}
+
+# The 48 pairs on the five metrics of published fate benchmarks (Section 3.2, Table 2; Appendix C,
+# Table 7; added 2026-12-02): AUROC, Brier score, accuracy and total variation with and without
+# recalibration (137, with Pearson r from 126), the tables (138), the walk's band over its settings (139).
+s_metrics () {
+  $PY -s "$CODE/137_metrics.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/pearson_gain.csv" "$OUT/metrics137.csv"
+  $PY -s "$CODE/138_metrics_table.py" "$OUT/metrics137.csv" "$OUT/metrics_table.tex"
+  $PY -s "$CODE/139_metrics_band.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/metrics137.csv" "$OUT/metrics_band139.csv"
 }
 
 # The six figure files main.tex includes (icml/figures/).
@@ -581,7 +590,8 @@ run_stage MULTIFATE        "six fates on LARRY (117)"                           
 run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
 run_stage FURTHER          "further methods and controls, Appendix D (120-125)"   s_further
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
-run_stage COUNTS           "Table 4, task sizes, settings chosen by fit (128, 129, 131)" s_counts
+run_stage COUNTS           "Table 5, task sizes, settings chosen by fit (128, 129, 131)" s_counts
+run_stage METRICS          "five metrics, Tables 2 and 7 (137-139)"               s_metrics
 run_stage FIELDS           "fields without dynamics, LARRY and simulation (130, 132-136)" s_fields
 run_stage TERMINAL_SIM     "terminal states; trifurcation and growth (108)"       s_terminal_sim
 run_stage MIX              "the walk plus a little direction (111)"               s_mix
