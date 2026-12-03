@@ -280,8 +280,8 @@ s_table_gain () {
   OMP_NUM_THREADS=4 $PY -s "$CODE/99_calibrated_table.py" "$FALL" "$LAB" "$OUT/ctm_fate_scores.csv" "$OUT/ctr_fate_scores.csv" "$OUT/calibrated_table.csv"
 }
 
-# Figure 2 -> out/fig_gain.pdf: (a) the published LARRY test set (from PUBLISHED_TEST), (b-d) the three
-# data sets, (e) the five metrics (from METRICS, so this stage runs after it); prints the simulated band
+# Figure 2 -> out/fig_gain.pdf: (a) the published LARRY test set (from PUBLISHED_TEST), (b) every method on
+# three data sets x five metrics (from METRICS, so this stage runs after it); prints the simulated band
 # ("band <lo>-<hi>"), kept for RESOLUTION.
 s_fig2 () {
   $PY -s "$CODE/99b_fig_gain.py" "$OUT/calibrated_table.csv" "$OUT/weinreb_test_scores.csv" "$OUT/mechanism_sim.csv" \
