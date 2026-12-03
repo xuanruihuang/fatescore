@@ -8,13 +8,14 @@ kernel) on the same graph and terminal states. Rows (methods) are shared by all 
     weights, bar = +- SD over 5 training seeds, not paired). Filled: run here on the 298 test cells
     present in this object, 95% bootstrap interval over clones. Grey band: the walk at its 18 graph
     settings. Reads out/weinreb_test_scores.csv (101).
-(b) The matrix: every method on every data set (LARRY, CellTag-multi haematopoiesis and reprogramming)
-    on each of the five metrics of published fate benchmarks (out/metrics137.csv, 137_metrics.py):
-    AUROC and Pearson r as given, the Brier score, accuracy and total variation after cross-fitted
-    recalibration. Gain over the walk with 95% paired bootstrap over clones, oriented so that positive
-    is better than the walk (the Brier score and total variation enter as walk minus method). Grouped
-    by metric, so the three data sets of a metric share one axis; the count of pairs above the walk is
-    written under each metric. Methods without a splicing layer are left blank.
+(b) A heatmap: every method (rows) on every data set (LARRY, CellTag-multi haematopoiesis and
+    reprogramming) and each of the five metrics of published fate benchmarks (columns; out/metrics137.csv,
+    137_metrics.py): AUROC and Pearson r as given, the Brier score, accuracy and total variation after
+    cross-fitted recalibration. Colour: the gain over the walk as a percentage of the walk's score,
+    oriented so that positive is better (the Brier score and total variation enter as walk minus method);
+    purple below the walk (darker further below, clipped at -25%), gold above it (clipped at +10%),
+    white when the 95% paired bootstrap interval over clones covers zero. Hatched: velocity kernels on
+    data without a splicing layer.
 Rows are grouped and coloured by family, and within a family ordered by the mean AUROC gain over the
 three data sets (out/calibrated_table.csv, 99; best first).
 
@@ -22,8 +23,9 @@ From out/mechanism_sim.csv (98) it prints, but does not draw, the gain of the ve
 true velocity at priming 0.2 for a fate signal in the dynamics of 0.25 to 1 (mean over seeds);
 102_resolution.py reads that line.
 
-Until 2026-12-03 panel (a) was a figure of its own (101b_fig_published.py, removed); the AUROC panels and
-the five-metric summaries that followed it the same day were replaced by the matrix.
+Until 2026-12-03 panel (a) was a figure of its own (101b_fig_published.py, removed); the AUROC panels, the
+five-metric summaries and a grid of forest plots that followed it the same day gave way to the heatmap
+(the grid's text was too small at print size).
 
 Usage: 99b_fig_gain.py <calibrated_table.csv> <weinreb_test_scores.csv> <mechanism_sim.csv>
        <metrics137.csv> <out.pdf>
@@ -103,24 +105,17 @@ M = pd.read_csv(MET)
 M = M[M.method.isin(present) | M.method.isin(PEARSON_NAME)]
 M["method"] = M["method"].replace(PEARSON_NAME)
 
-# ---- layout: a grid, rows = data sets, columns = panel a then the five metrics
-y_top_run = y_run_top + 0.9                     # top of the rows of haematopoiesis and reprogramming
-units = [y_hi - y_lo, y_top_run - y_lo, y_top_run - y_lo]
-H = 6.3
-fig = plt.figure(figsize=(fs.TEXT, H), layout="none")
-ROWS = [0, 2, 4]                                   # rows 1 and 3 of the grid are spacers
-gs = fig.add_gridspec(5, 7, width_ratios=[1.3, 0.22, 1, 1, 1, 1, 1],
-                      height_ratios=[units[0], 3.4, units[1], 1.3, units[2]], hspace=0, wspace=0.14,
-                      left=1.0 / fs.TEXT, right=1 - 0.2 / fs.TEXT, top=1 - 0.18 / H, bottom=0.42 / H)
-grid = [[None] * 5 for _ in range(3)]
-first = [fig.add_subplot(gs[ROWS[i], 0]) for i in range(3)]
-for i in range(3):
-    for j in range(5):
-        grid[i][j] = fig.add_subplot(gs[ROWS[i], 2 + j], sharey=first[i], sharex=grid[0][j] if i else None)
+# ---- layout: label column, panel a, heatmap; drawn at print size with 7-pt text
+H = 4.3
+fig = plt.figure(figsize=(fs.TEXT, H))
+fig.set_layout_engine("none")                     # axes are placed by hand
+BOT, TOP = 0.78, 0.2
+ax0 = fig.add_axes([1.27 / fs.TEXT, BOT / H, 1.4 / fs.TEXT, 1 - (BOT + TOP) / H])
+axh = fig.add_axes([2.93 / fs.TEXT, BOT / H, 3.78 / fs.TEXT, 1 - (BOT + TOP) / H], sharey=ax0)
 ylabels = [SHORT.get(r[1], r[1]) for r in run_rows]
 
-# ---- (a) the published benchmark, Pearson r (first column of the LARRY row)
-ax = first[0]
+# ---- (a) the published benchmark, Pearson r
+ax = ax0
 ax.axvspan(kset.min(), kset.max(), color=fs.BAND, lw=0, zorder=0)
 fs.walk_line(ax)
 for yy, lab, key, fam_of in pub_rows:
@@ -128,86 +123,109 @@ for yy, lab, key, fam_of in pub_rows:
     if key.startswith("pub:"):
         pm, ps = PRESCIENT_PUB[key[4:]]
         fs.interval(ax, pm - k_r - ps, pm - k_r + ps, yy, c)
-        fs.dot(ax, pm - k_r, yy, c, hollow=True, ms=3.6)
+        fs.dot(ax, pm - k_r, yy, c, hollow=True)
     else:
         r = W.loc[key]
         fs.interval(ax, r.r_lo, r.r_hi, yy, c)
         if "held-out" in key:
-            fs.dot(ax, r.r_minus_kernel, yy, fs.INK, hollow=True, marker="D", ms=3.2)
+            fs.dot(ax, r.r_minus_kernel, yy, fs.INK, hollow=True, marker="D", ms=3.6)
         else:
-            fs.dot(ax, r.r_minus_kernel, yy, c, hollow=True, ms=3.6)
+            fs.dot(ax, r.r_minus_kernel, yy, c, hollow=True)
 for yy, m in run_rows:
     r = W.loc[KEY[m]]
     fs.interval(ax, r.r_lo, r.r_hi, yy, fs.colour(m))
-    fs.dot(ax, r.r_minus_kernel, yy, fs.colour(m), ms=3.4)
+    fs.dot(ax, r.r_minus_kernel, yy, fs.colour(m))
 ax.set_xlim(-0.44, 0.25)
 ax.set_xticks([-0.4, -0.2, 0, 0.2])
-ax.set_xticklabels(["−0.4", "−0.2", "0", "0.2"], fontsize=6)
-ax.text(-0.43, pub_rows[0][0] + 0.7, "as published", ha="left", va="bottom", fontsize=6, color=fs.MUTED)
-ax.text(-0.43, y_run_top + 0.7, "run here", ha="left", va="bottom", fontsize=6, color=fs.MUTED)
-ax.text(0.012, pub_rows[0][0] + 0.7, "walk", ha="left", va="bottom", fontsize=6.3, color=fs.INK)
-ax.set_xlabel("Pearson $r$ gain over the walk", fontsize=6.5, labelpad=2)
+ax.set_xticklabels(["−0.4", "−0.2", "0", "0.2"], fontsize=7)
+ax.text(-0.43, pub_rows[0][0] + 0.7, "as published", ha="left", va="bottom", fontsize=7, color=fs.MUTED)
+ax.text(-0.43, y_run_top + 0.7, "run here", ha="left", va="bottom", fontsize=7, color=fs.MUTED)
+ax.text(0.012, pub_rows[0][0] + 0.7, "walk", ha="left", va="bottom", fontsize=7, color=fs.INK)
+ax.set_xlabel("Pearson $r$ gain over the walk", fontsize=7, labelpad=2)
 fs.panel(ax, "a", "LARRY, published test")
 ax.set_yticks([r[0] for r in pub_rows] + [r[0] for r in run_rows])
-ax.set_yticklabels([r[1] for r in pub_rows] + ylabels, fontsize=6)
+ax.set_yticklabels([r[1] for r in pub_rows] + ylabels, fontsize=7)
 ax.set_ylim(y_lo, y_hi)
 fs.clean(ax, left=False)
-for i in (1, 2):                                   # label-only axes in front of the other two rows
-    ax = first[i]
-    ax.set_yticks([r[0] for r in run_rows])
-    ax.set_yticklabels(ylabels, fontsize=6)
-    ax.set_ylim(y_lo, y_top_run)
-    ax.set_xticks([])
-    for side in ("top", "right", "left", "bottom"):
-        ax.spines[side].set_visible(False)
-    ax.tick_params(axis="y", length=0)
-    ax.patch.set_visible(False)
 
-# ---- (b) the grid: data set x metric
-for j, (met, ver, head, ticks) in enumerate(METRICS):
-    E = M[(M.metric == met) & (M.version == ver)]
-    assert len(E) == 48, (met, len(E))
-    span = E.hi.max() - E.lo.min()
-    xl = (E.lo.min() - 0.05 * span, max(E.hi.max(), 0) + 0.05 * span)
-    for i, (ds, dname) in enumerate(DS):
-        ax = grid[i][j]
-        D = E[E.dataset == ds].set_index("method")
-        ax.plot([0, 0], [y_lo, y_run_top + 0.6], color=fs.INK, lw=0.7, zorder=2)
+# ---- (b) heatmap: data set x metric
+from matplotlib.colors import to_rgb  # noqa: E402
+NEG = [to_rgb("#e7e1ef"), to_rgb("#3f3160")]       # light to dark purple: below the walk
+POS = [to_rgb("#f1e6c9"), to_rgb("#86662f")]       # light to dark gold: above the walk
+NEG_CLIP, POS_CLIP = 25.0, 10.0
+
+
+def mix(pair, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(a + (b - a) * t for a, b in zip(*pair))
+
+
+def colour_of(pct, sep):
+    if sep == "below":
+        return mix(NEG, abs(pct) / NEG_CLIP)
+    if sep == "above":
+        return mix(POS, pct / POS_CLIP)
+    return (1, 1, 1)
+
+
+SHORT_MET = {"auroc": "AUROC", "pearson": "Pearson $r$", "brier": "Brier score", "accuracy": "accuracy",
+             "tv": "total variation"}
+GAP = 0.6
+ax = axh
+for g, (ds, dname) in enumerate(DS):
+    x_g = g * (len(METRICS) + GAP)
+    for k, (met, ver, head, ticks) in enumerate(METRICS):
+        x = x_g + k
+        E = M[(M.metric == met) & (M.version == ver) & (M.dataset == ds)].set_index("method")
         for yy, m in run_rows:
-            if m not in D.index:
-                continue
-            r = D.loc[m]
-            fs.interval(ax, r.lo, r.hi, yy, fs.colour(m), lw=0.9)
-            fs.dot(ax, r.gain, yy, fs.colour(m), ms=3.0)
-        ax.set_xlim(*xl)
-        ax.set_xticks(ticks)
-        ax.tick_params(axis="x", labelbottom=(i == 2), labelsize=6, length=2, pad=1.5)
-        if i == 2:
-            ax.set_xticklabels([("%g" % t).replace("-", "−") for t in ticks])
-        ax.tick_params(axis="y", labelleft=False)
-        fs.clean(ax, left=False)
-        ax.patch.set_visible(False)
-        if j == 4:                                 # row label on the right
-            ax.text(1.06, (y_run_top + 0.6 - y_lo) / 2 / ((y_hi if i == 0 else y_top_run) - y_lo),
-                    dname, transform=ax.transAxes, rotation=270, ha="left", va="center", fontsize=7,
-                    color=fs.INK)
-    n_up = int((E.separated == "above").sum())
-    top = grid[0][j]
-    top.text(0.5 * (xl[0] + xl[1]), y_run_top + 1.9, head, ha="center", va="bottom", fontsize=7, color=fs.INK)
-    top.text(0.5 * (xl[0] + xl[1]), y_run_top + 1.0, "none above" if n_up == 0 else "%d above" % n_up,
-             ha="center", va="bottom", fontsize=6, color=fs.MUTED)
-fs.panel(grid[0][0], "b", "three data sets, five metrics")
-x0, x1 = grid[2][0].get_position().x0, grid[2][4].get_position().x1
-fig.text(0.5 * (x0 + x1), 0.01, "gain over the walk (positive: better than the walk)", ha="center", va="bottom",
-         fontsize=7, color=fs.INK)
+            if m in E.index:
+                r = E.loc[m]
+                ax.add_patch(plt.Rectangle((x - 0.46, yy - 0.44), 0.92, 0.88, facecolor=colour_of(
+                    100 * r.gain / r.walk, r.separated), edgecolor=fs.AXIS, lw=0.3))
+            else:
+                ax.add_patch(plt.Rectangle((x - 0.46, yy - 0.44), 0.92, 0.88, facecolor="#f3f2ef",
+                                           edgecolor=fs.AXIS, lw=0.3, hatch="//////"))
+        ax.text(x, y_run_top + 0.75, SHORT_MET[met], rotation=90, ha="center", va="bottom", fontsize=7,
+                color=fs.INK2)
+    ax.text(x_g + (len(METRICS) - 1) / 2, pub_rows[0][0] + 0.5, dname, ha="center", va="bottom", fontsize=7,
+            color=fs.INK)
+ax.set_xlim(-0.6, len(DS) * (len(METRICS) + GAP) - GAP - 0.4)
+ax.set_xticks([])
+ax.tick_params(axis="y", labelleft=False, length=0)
+for side in ("top", "right", "left", "bottom"):
+    ax.spines[side].set_visible(False)
+fs.panel(ax, "b", "every data set and metric")
+plt.rcParams["hatch.linewidth"] = 0.4
+plt.rcParams["hatch.color"] = fs.AXIS
 
-# legend in the empty band above the metric headers
+# colour key under the heatmap: purple ramp, gold ramp, then white and hatched swatches
+import numpy as np  # noqa: E402
+kx = fig.add_axes([3.05 / fs.TEXT, 0.36 / H, 1.75 / fs.TEXT, 0.11 / H])
+xs = np.linspace(-NEG_CLIP, POS_CLIP, 351)
+cols = [colour_of(v, "below" if v < 0 else "above") for v in xs]
+kx.imshow([cols], extent=(-NEG_CLIP, POS_CLIP, 0, 1), aspect="auto")
+kx.axvline(0, color="white", lw=1.2)
+kx.set_yticks([])
+kx.set_xticks([-20, -10, 0, 10])
+kx.set_xticklabels(["−20%", "−10%", "0", "+10%"], fontsize=7)
+kx.tick_params(axis="x", length=2, pad=1.5)
+for side in ("top", "right", "left"):
+    kx.spines[side].set_visible(False)
+kx.spines["bottom"].set_color(fs.AXIS)
+kx.text(-NEG_CLIP, 1.25, "below the walk", transform=kx.get_xaxis_transform(), ha="left", va="bottom",
+        fontsize=7, color=fs.INK2)
+kx.text(POS_CLIP, 1.25, "above", transform=kx.get_xaxis_transform(), ha="right", va="bottom", fontsize=7,
+        color=fs.INK2)
+fig.text(3.05 / fs.TEXT + 0.875 / fs.TEXT, 0.02, "difference from the walk, % of its score", ha="center",
+         va="bottom", fontsize=7, color=fs.INK)
+sw = [Patch(facecolor="white", edgecolor=fs.AXIS, lw=0.5, label="not separated"),
+      Patch(facecolor="#f3f2ef", edgecolor=fs.AXIS, lw=0.5, hatch="//////", label="no splicing layer")]
+fig.legend(handles=sw, loc="lower left", bbox_to_anchor=(5.1 / fs.TEXT, 0.2 / H), fontsize=7, handlelength=1.4,
+           labelspacing=0.5)
+# family key under panel a
 fh, fl = fs.family_handles()
-h = fh + [Patch(color=fs.BAND, lw=0)]
-lab = fl + ["the walk at 18 graph settings (a)"]
-yl = fig.transFigure.inverted().transform(grid[0][0].transData.transform((0, pub_rows[1][0])))[1]
-fig.legend(h, lab, ncol=4, loc="center", bbox_to_anchor=(0.5 * (x0 + x1), yl), handlelength=1.0, fontsize=6.3,
-           columnspacing=1.4)
+fig.legend(fh + [Patch(color=fs.BAND, lw=0)], fl + ["walk, 18 graph settings"], loc="lower left",
+           bbox_to_anchor=(0.0, 0.0), ncol=2, fontsize=7, handlelength=1.0, columnspacing=1.0, labelspacing=0.3)
 fs.save(fig, OUT)
 print("walk r %.3f, settings %.3f to %.3f" % (k_r, k_r + kset.min(), k_r + kset.max()))
 print("band %.3f-%.3f; wrote %s" % (lo_b, hi_b, OUT))
