@@ -13,7 +13,9 @@ accuracy and total variation after cross-fitted recalibration.
 Colour: the gain over the walk as a percentage of the walk's score, oriented so that positive is better
 (the Brier score and total variation enter as walk minus method); purple below the walk (darker further
 below, clipped at -25%), gold above it (clipped at +10%), white when the 95% paired bootstrap interval
-over clones covers zero; grey where there is no result. PRESCIENT's published values (Yeo et al. 2021,
+over clones covers zero; grey where a method run here has no result (the velocity kernels on CellTag-multi,
+which has no splicing layer); blank where a result cannot exist (the published methods off the test cells,
+PRESCIENT's paper on metrics other than Pearson r). PRESCIENT's published values (Yeo et al. 2021,
 Pearson r only, own pipeline on all 335 cells) are not paired: they are compared with the walk's range
 over its 18 graph settings (out/weinreb_test_scores.csv) and marked with a circle.
 
@@ -24,6 +26,7 @@ true velocity at priming 0.2 for a fate signal in the dynamics of 0.25 to 1 (mea
 History (2026-12-03): the published test was a figure of its own (101b_fig_published.py, removed), then
 a forest panel beside AUROC panels, five-metric summaries, a grid of forest plots (text too small) and a
 heatmap of the three lineage data sets with the 18 main methods; this version puts all of it in one map.
+Cells that cannot have a result were grey until the same day and are now blank.
 
 Usage: 99b_fig_gain.py <weinreb_test_scores.csv> <weinreb_test_metrics.csv> <mechanism_sim.csv>
        <metrics137.csv> <out.pdf>
@@ -138,6 +141,7 @@ LEFT = 1.2
 ax = fig.add_axes([LEFT / fs.TEXT, KEY_IN / H, 1 - (LEFT + 0.05) / fs.TEXT, 1 - (KEY_IN + HEAD_IN) / H])
 GAP = 0.55
 xg = [g * (len(METRICS) + GAP) for g in range(len(DS))]
+missing = []
 for g, (ds, dname) in enumerate(DS):
     E = M[M.dataset == ds]
     for k, (met, ver, head) in enumerate(METRICS):
@@ -145,19 +149,19 @@ for g, (ds, dname) in enumerate(DS):
         F = E[(E.metric == met) & (E.version == ver)].set_index("method")
         for yy, lab, kind, key in rows:
             mark = False
-            if kind == "pub" and key.startswith("pub:"):
-                if ds == "test" and met == "pearson":
-                    v = PRESCIENT_PUB[key[4:]]
-                    sep = "below" if v < k_lo else ("above" if v > k_hi else "not separated")
-                    face, mark = colour_of(100 * (v - k_r) / k_r, sep), True
-                else:
-                    face = NONE
+            if kind == "pub" and (ds != "test" or (key.startswith("pub:") and met != "pearson")):
+                continue                           # not applicable: published for the test cells only,
+            if kind == "pub" and key.startswith("pub:"):   # PRESCIENT's paper gives Pearson r only
+                v = PRESCIENT_PUB[key[4:]]
+                sep = "below" if v < k_lo else ("above" if v > k_hi else "not separated")
+                face, mark = colour_of(100 * (v - k_r) / k_r, sep), True
             else:
-                name = key if kind == "pub" else key
-                face = NONE
-                if name in F.index:
-                    r = F.loc[name]
+                face = NONE                        # run here but no result: velocity kernels on
+                if key in F.index:                 # CellTag-multi, which has no splicing layer
+                    r = F.loc[key]
                     face = colour_of(100 * r.gain / r.walk, r.separated)
+                else:
+                    missing.append((key, ds, met))
             white = face == (1, 1, 1)
             ax.add_patch(plt.Rectangle((x - 0.42, yy - 0.4), 0.84, 0.8, facecolor=face,
                                        edgecolor=fs.AXIS if white else face, lw=0.5))
@@ -167,6 +171,10 @@ for g, (ds, dname) in enumerate(DS):
         ax.text(x, 0.75, head, rotation=90, ha="center", va="bottom", fontsize=7, color=fs.INK2)
     ax.text(xg[g] + (len(METRICS) - 1) / 2, 0.75 + 5.6, dname, ha="center", va="bottom", fontsize=7,
             color=fs.INK, linespacing=1.0)
+pub_y = [r[0] for r in rows if r[2] == "pub"]
+ax.text((xg[1] + xg[-1] + len(METRICS) - 1) / 2, (pub_y[0] + pub_y[-1]) / 2,
+        "published for the benchmark's test cells only", ha="center", va="center", fontsize=7,
+        color=fs.MUTED, style="italic")
 ax.set_xlim(-0.6, xg[-1] + len(METRICS) - 0.4)
 ax.set_ylim(y_bot, 0.6)
 ax.set_xticks([])
@@ -200,11 +208,12 @@ kx.text(POS_CLIP, 1.3, "above", transform=kx.get_xaxis_transform(), ha="right", 
 fig.text((LEFT + 0.1 + 0.875) / fs.TEXT, 0.03 / H, "difference from the walk, % of its score", ha="center",
          va="bottom", fontsize=7, color=fs.INK)
 sw = [Patch(facecolor="white", edgecolor=fs.AXIS, lw=0.6, label="not separated from the walk"),
-      Patch(facecolor=NONE, edgecolor=NONE, lw=0.5, label="no result"),
+      Patch(facecolor=NONE, edgecolor=NONE, lw=0.5, label="no splicing layer (velocity kernels on CellTag-multi)"),
       Line2D([], [], marker="o", ls="", ms=3.4, mfc="none", mec=fs.INK, mew=0.6,
              label="published, not paired: against the walk's range over 18 graph settings")]
 fig.legend(handles=sw, loc="lower left", bbox_to_anchor=((LEFT + 2.15) / fs.TEXT, 0.06 / H), fontsize=7,
            handlelength=1.3, labelspacing=0.35)
 fs.save(fig, OUT)
+print("cells without a result:", len(missing), sorted({(m, d) for m, d, _ in missing}))
 print("walk r on the test cells %.3f, settings %.3f to %.3f" % (k_r, k_lo, k_hi))
 print("band %.3f-%.3f; wrote %s" % (lo_b, hi_b, OUT))
