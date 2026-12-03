@@ -22,8 +22,8 @@ chaining bug than an analysis bug.
 
 ## Paper element -> stage -> output
 
-Stage names are those of `reproduce.sh`. Paths are relative to ROOT. Tables 1-3, 7 and 8 are
-typeset by hand from the listed files; Tables 2 and 7 are written by `138_metrics_table.py`, Table 5 by `128_gain_table.py`, Table 6 by
+Stage names are those of `reproduce.sh`. Paths are relative to ROOT. Tables 1-3, 11 and 12 are
+typeset by hand from the listed files; Tables 6 and 7 are written by `138_metrics_table.py`, Table 4 by `128_gain_table.py`, Table 5 by
 `127_pearson_table.py` and Tables 8-10 by `125_further_tables.py`.
 
 ### Figures
@@ -31,7 +31,7 @@ typeset by hand from the listed files; Tables 2 and 7 are written by `138_metric
 | element | stage(s) | script(s) | output |
 |---|---|---|---|
 | Figure 1 (`fig:concept`), page one | TABLE_GAIN, FIG_CONCEPT | `113_fig_concept.py` | `out/fig_concept.pdf` (panel c from `out/calibrated_table.csv`; panels a, b schematic, fixed seed; the simulated band was removed 2026-12-01) |
-| Figure 2 (`fig:gain`), the benchmark: (a) published LARRY test set, (b-d) gain over the kernel on three data sets | PUBLISHED_TEST, COSPAR, USB_PACE, PACE_PICK, SCORE, SIMULATION, TABLE_GAIN, FIG2 | `101_weinreb_test_set.py`, `51`, `97`, `98`, `99_calibrated_table.py`, `99b_fig_gain.py` | `out/fig_gain.pdf` (panel a from `out/weinreb_test_scores.csv`, its open PRESCIENT markers hard-coded in `99b` (`PRESCIENT_PUB`, Yeo et al. 2021); panels b-d from `out/calibrated_table.csv`; the simulated band from `out/mechanism_sim.csv` is printed to `out/fig_gain_band.txt`, not drawn) |
+| Figure 2 (`fig:gain`), the benchmark: (a) published LARRY test set, (b-d) gain over the kernel on three data sets, (e) the five metrics | PUBLISHED_TEST, COSPAR, USB_PACE, PACE_PICK, SCORE, SIMULATION, TABLE_GAIN, PEARSON, METRICS, FIG2 | `101_weinreb_test_set.py`, `51`, `97`, `98`, `99_calibrated_table.py`, `99b_fig_gain.py` | `out/fig_gain.pdf` (panel a from `out/weinreb_test_scores.csv`, its open PRESCIENT markers hard-coded in `99b` (`PRESCIENT_PUB`, Yeo et al. 2021); panels b-d from `out/calibrated_table.csv`; panel e from `out/metrics137.csv` (`137_metrics.py`); the simulated band from `out/mechanism_sim.csv` is printed to `out/fig_gain_band.txt`, not drawn) |
 | Figure 3 (`fig:source`), where the score comes from | LARRY_EXPR_REF, LARRY_KERNELS, TABLE_GAIN, FIG_SOURCE | `03_evaluate.py`, `29_expression_kernel.py`, `115_fig_source.py` | `out/fig_source.pdf` (classifier rows from `out/ev_d2_summary.csv` and `ev_d2_bootstrap.csv`; walk from `out/feat_d2`, `out/feat_all`; methods from `out/calibrated_table.csv`) |
 | Figure 4 (`fig:mechanism`), simulated positive control | SIMULATION, RESOLUTION, FIG3 | `98_mechanism_sim.py`, `102_resolution.py`, `103_fig_mechanism.py` | `out/fig_mechanism.pdf` (from `out/mechanism_sim.csv`, `resolution.csv`) |
 | Figure 5 (`fig:below`), why the methods fall below the walk | LADDER, SIMULATION, RESOLUTION, FIELDS | `134_kernel_cost.py`, `98_mechanism_sim.py` (noise and decay grids), `144_fig_below.py` | `out/fig_below.pdf` (from `out/kernel_cost134.csv`, `ladder_fate.csv`, `mechanism_sim.csv`, `mechanism_sim_noise.csv`, `mechanism_sim_wrong.csv`, `resolution.csv`) |
@@ -44,20 +44,20 @@ typeset by hand from the listed files; Tables 2 and 7 are written by `138_metric
 | Table 1 (`tab:setup`): LARRY 567 clones / 293 neutrophil-dominated | TABLE_GAIN | `out/calibrated_table.csv` (`n_clones`, `n_pos`, LARRY rows) |
 | Table 1: CellTag-multi haem. 667 / 533; reprog. 304 / 112 | CTM_BUILD, CTR_BUILD, SCORE | `out/ctm_fate_scores.csv`, `out/ctr_fate_scores.csv` (`n_clones`, `n_pos_clones`); also printed in `logs/CTM_BUILD.log`, `logs/CTR_BUILD.log` |
 | Table 1: methods and data sets | - | text |
-| Table 3 (`tab:ladder`), clonal fate row (0.785, 0.776, 0.739, 0.810) | LADDER | `out/ladder_fate.csv`, column `auroc_clone`, rows `nm_cr_lad_velocity_dyn`, `nm_cr_lad_shuffled`, `nm_cr_lad_degradation`, `nm_cr_lad_connectivity` |
-| Table 3, labelling haem. and RPE1 rows; cell-cycle row | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (reference `production`, gene space; cell cycle: reference `cycle`) |
-| Table 3, labelling organoid row | LABELLING | `out/labelling_organoid.csv` (reference `production`, gene space) |
+| Table 2 (`tab:ladder`), clonal fate row (0.785, 0.776, 0.739, 0.810) | LADDER | `out/ladder_fate.csv`, column `auroc_clone`, rows `nm_cr_lad_velocity_dyn`, `nm_cr_lad_shuffled`, `nm_cr_lad_degradation`, `nm_cr_lad_connectivity` |
+| Table 2, labelling haem. and RPE1 rows; cell-cycle row | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (reference `production`, gene space; cell cycle: reference `cycle`) |
+| Table 2, labelling organoid row | LABELLING | `out/labelling_organoid.csv` (reference `production`, gene space) |
 | Table 11 (`tab:heldout`), USB and PACE rows | USB_PACE | `out/heldout/summary_110.csv` |
 | Table 11 (`tab:heldout`), learned models and references | HELDOUT_LEARNED | `out/heldout/summary.csv` (`gap_closed_mean/min/max` x 100; reference rows `ot` = exact OT interpolation, `last` = last day alone); per-seed inputs `out/heldout/{larry,ctr}_*.csv` |
-| Table 4 (`tab:fit`), flow matching | FLOW_MATCHING | `out/feat_{all,ctm,ctr}/snap_{otcfm,sbcfm}_g50k_log.json` and `logs/FLOW_MATCHING.log` (fit per seed, floor, no movement) |
-| Table 4, scNODE, scIMF, PI-SDE, MIOFlow; no-mass counts in parentheses | STB_ARMS | `out/feat_{all,ctm,ctr}/stb_<method>_log.json` (`fit`, `fit_reference`); no-mass counts in `logs/STB_ARMS.log` |
-| Table 4, USB and PACE | USB_PACE | `out/feat_{all,ctm,ctr}/snap_usb_run_log.json`, `snap_pace_run_log.json`, `snap_pace_ipsc_run_log.json` (`fit`, `fit_reference`); PACE row is the preset kept by PACE_PICK |
-| Table 4 note: scIMF at 1,000 epochs (16.4) | TODO | variant arguments not recorded |
+| Table 3 (`tab:fit`), flow matching | FLOW_MATCHING | `out/feat_{all,ctm,ctr}/snap_{otcfm,sbcfm}_g50k_log.json` and `logs/FLOW_MATCHING.log` (fit per seed, floor, no movement) |
+| Table 3, scNODE, scIMF, PI-SDE, MIOFlow; no-mass counts in parentheses | STB_ARMS | `out/feat_{all,ctm,ctr}/stb_<method>_log.json` (`fit`, `fit_reference`); no-mass counts in `logs/STB_ARMS.log` |
+| Table 3, USB and PACE | USB_PACE | `out/feat_{all,ctm,ctr}/snap_usb_run_log.json`, `snap_pace_run_log.json`, `snap_pace_ipsc_run_log.json` (`fit`, `fit_reference`); PACE row is the preset kept by PACE_PICK |
+| Table 3 note: scIMF at 1,000 epochs (16.4) | TODO | variant arguments not recorded |
 | Table 12 (`tab:labelling`), haem. and RPE1 rows | LABELLING | `out/labelling_hsc.csv`, `out/labelling_rpe1.csv` (best velocity, best field without dynamics, paired difference with bootstrap interval) |
 | Table 12, organoid rows | LABELLING | `out/labelling_organoid.csv` (best velocity, best field without dynamics, paired difference) |
-| Table 2 (`tab:metrics`), Section 3.2; Table 7 (`tab:metricsds`), Appendix C | METRICS | `out/metrics_table.tex`, from `out/metrics137.csv` (`137_metrics.py`, `138_metrics_table.py`); pasted unchanged |
-| Table 5 (`tab:gain`), Appendix C | TABLE_GAIN, COUNTS | `out/gain_table.tex`, from `out/calibrated_table.csv` (`128_gain_table.py`); pasted unchanged |
-| Table 6 (`tab:pearson`), Appendix C | PEARSON | `out/pearson_table.tex`, from `out/pearson_gain.csv` (`126_pearson.py`, `127_pearson_table.py`); pasted unchanged |
+| Table 6 (`tab:metrics`), Appendix C; Table 7 (`tab:metricsds`), Appendix C | METRICS | `out/metrics_table.tex`, from `out/metrics137.csv` (`137_metrics.py`, `138_metrics_table.py`); pasted unchanged |
+| Table 4 (`tab:gain`), Appendix C | TABLE_GAIN, COUNTS | `out/gain_table.tex`, from `out/calibrated_table.csv` (`128_gain_table.py`); pasted unchanged |
+| Table 5 (`tab:pearson`), Appendix C | PEARSON | `out/pearson_table.tex`, from `out/pearson_gain.csv` (`126_pearson.py`, `127_pearson_table.py`); pasted unchanged |
 | Tables 8-10 (`tab:further`, `tab:contrasts`, `tab:multistage`), Appendix E | FURTHER | `out/families/further_tables.tex`, from `families_scores.csv`, `families_pairs.csv`, `multistage_metrics.csv` |
 
 ### In-text results
@@ -168,7 +168,7 @@ live ones (largest difference 1.6e-8). Method-training stages were not rerun.
 
 Written as commented TODOs in `reproduce.sh` (arguments not recoverable from docstrings or
 `README.md`):
-- `100_sctimebench_fate.py` scIMF 1,000-epoch variant (Table 4 note): `--set`/`--tag` not recorded.
+- `100_sctimebench_fate.py` scIMF 1,000-epoch variant (Table 3 note): `--set`/`--tag` not recorded.
 - Input preparation not scripted in `code/`: `data/labelling/{hsc_small,hsc_published_velocity,
   rpe1_small,organoid_small}.h5ad` (from dynamo's sample data); `data/kegg/*.csv` (KEGG REST mmu04110, mmu04210).
 

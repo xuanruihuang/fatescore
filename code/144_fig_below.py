@@ -11,7 +11,7 @@
 (c) Simulation, priming 0.2: a uniform decay term added, one line per delta, including dynamics that
     favour the wrong fate (delta < 0).
 Simulated quantities stay on their own axes (b, c); (a) holds real data only. Panels (b) and (c) were
-panels of Figure 5 until 2026-12-03.
+panels of the positive-control figure (103) until 2026-12-03.
 
 Usage: 144_fig_below.py <kernel_cost134.csv> <ladder_fate.csv> <mechanism_sim.csv>
        <mechanism_sim_noise.csv> <mechanism_sim_wrong.csv> <resolution.csv> <out.pdf>

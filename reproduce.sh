@@ -206,7 +206,7 @@ s_prescient_arms () {
 }
 
 # Flow matching (OT-CFM, SB-CFM; torchcfm), the setting chosen by fit: global scale, 50,000 steps,
-# three seeds -> snap_otcfm_g50k.npy, snap_sbcfm_g50k.npy (fit in the json logs; Table 4).
+# three seeds -> snap_otcfm_g50k.npy, snap_sbcfm_g50k.npy (fit in the json logs; Table 3).
 s_flow_matching () {
   for D in "$H5 $FALL" "$CTM_H5 $FCTM" "$CTR_H5 $FCTR"; do
     set -- $D
@@ -224,7 +224,7 @@ s_stb_install () {
 }
 
 # The four scTimeBench methods on the three data sets (runner defaults; each early cell carried
-# forward by the trained model) -> snap_<method>.npy, stb_<method>_log.json (fit; Table 4).
+# forward by the trained model) -> snap_<method>.npy, stb_<method>_log.json (fit; Table 3).
 s_stb_arms () {
   for D in "$H5 $FALL" "$CTM_H5 $FCTM" "$CTR_H5 $FCTR"; do
     set -- $D
@@ -281,10 +281,11 @@ s_table_gain () {
 }
 
 # Figure 2 -> out/fig_gain.pdf: (a) the published LARRY test set (from PUBLISHED_TEST), (b-d) the three
-# data sets; prints the simulated band ("band <lo>-<hi>"), kept for RESOLUTION.
+# data sets, (e) the five metrics (from METRICS, so this stage runs after it); prints the simulated band
+# ("band <lo>-<hi>"), kept for RESOLUTION.
 s_fig2 () {
   $PY -s "$CODE/99b_fig_gain.py" "$OUT/calibrated_table.csv" "$OUT/weinreb_test_scores.csv" "$OUT/mechanism_sim.csv" \
-    "$OUT/fig_gain.pdf" \
+    "$OUT/metrics137.csv" "$OUT/fig_gain.pdf" \
     | tee "$OUT/fig_gain_band.txt"
 }
 
@@ -336,7 +337,7 @@ s_prescient_repro () {
   # mean +- SD over seeds: from the result_*_seed<k>.json files (no aggregation script).
 }
 
-# Section 7 and Tables 2/5: labelling velocity and the measured cell cycle (env_dyn).
+# Section 7 and Tables 2/12: labelling velocity and the measured cell cycle (env_dyn).
 s_labelling () {
   local L=$DATA/labelling
   need "$L/hsc_small.h5ad" "dynamo sample data hematopoiesis_raw (header, item 7)"
@@ -349,7 +350,7 @@ s_labelling () {
   mt $DYN_PY "$CODE/91_labelling_velocity.py" "$L/rpe1_small.h5ad" "$OUT/labelling_rpe1" --recipe kin_tutorial --exp kin \
     --time-scale 60 --cycle-key Cell_cycle_relativePos --gene-map "$L/rpe1_gene_symbols.tsv" \
     --embed-cols RFP_log10_corrected,GFP_log10_corrected
-  # scEU-seq intestinal organoid (Table 2 row "Labelling, organoid", Table 5 rows 5-6); the call
+  # scEU-seq intestinal organoid (Table 2 row "Labelling, organoid", Table 12 rows 5-6); the call
   # recorded in the run script of 2026-11-25
   need "$L/organoid_small.h5ad" "dynamo sample data scEU-seq organoid (header, item 7)"
   mt $DYN_PY "$CODE/91_labelling_velocity.py" "$L/organoid_small.h5ad" "$OUT/labelling_organoid" \
@@ -363,7 +364,7 @@ s_heldout () {
   mt $OT_PY "$CODE/90_ot_interpolation.py" "$CTR_H5" "$FCTR" "$OUT/ot_interpolation_ctr.csv"
 }
 
-# Table 3 (tab:heldout): held-out time point for the learned models (106), LARRY and reprogramming;
+# Table 11 (tab:heldout): held-out time point for the learned models (106), LARRY and reprogramming;
 # share of the gap closed per seed -> out/heldout/summary.csv. The server ran one GPU per chain
 # (run_106.sh); here the chains run one after another on GPU.
 s_heldout_learned () {
@@ -485,7 +486,7 @@ s_multifate () {
 # and three orderings in the same kernel (120); Palantir, VIA and StaVia in their own environment
 # (121, 122); OT-CFM and SB-CFM trained on shuffled days, and the no-motion read-out (94); scores and
 # contrasts (123), six fates with the new methods (117), MultistageOT's metrics (124), and the
-# appendix tables (125, Tables 4-6).
+# appendix tables (125, Tables 8-10).
 TRAJ_PY=${TRAJ_PY:-$ROOT/ext/env_traj/bin/python}
 s_further_install () {
   portable "$CODE/install_traj.sh"
@@ -506,14 +507,14 @@ s_further () {
   $PY -s "$CODE/125_further_tables.py" "$OUT/families" "$OUT/families/further_tables.tex"
 }
 
-# Pearson r on all three data sets, as a gain over the walk (Appendix C, Table 6; added 2026-12-01
+# Pearson r on all three data sets, as a gain over the walk (Appendix C, Table 5; added 2026-12-01
 # after a reader asked whether Pearson and AUROC agree; reads the arrays of the panel and of FURTHER).
 s_pearson () {
   $PY -s "$CODE/126_pearson.py" "$ROOT" "$OUT/pearson_gain.csv" | tee "$OUT/pearson_gain.log"
   $PY -s "$CODE/127_pearson_table.py" "$OUT/pearson_gain.csv" "$OUT/pearson_table.tex"
 }
 
-# Counts and tables quoted in the text: Table 5 (128), task sizes (129), settings chosen by fit (131).
+# Counts and tables quoted in the text: Table 4 (128), task sizes (129), settings chosen by fit (131).
 s_counts () {
   $PY -s "$CODE/128_gain_table.py" "$OUT/calibrated_table.csv" "$OUT/gain_table.tex"
   $PY -s "$CODE/129_task_counts.py" "$ROOT" | tee "$OUT/task_counts.txt"
@@ -536,7 +537,7 @@ s_fields () {
     "$OUT/mechanism_sim_noise.csv" "$OUT/mechanism_sim_wrong.csv" "$OUT/resolution.csv" "$OUT/fig_below.pdf"
 }
 
-# The 48 pairs on the five metrics of published fate benchmarks (Section 3.2, Table 2; Appendix C,
+# The 48 pairs on the five metrics of published fate benchmarks (Section 3.2, Figure 2e; Appendix C, Table 6 and
 # Table 7; added 2026-12-02): AUROC, Brier score, accuracy and total variation with and without
 # recalibration (137, with Pearson r from 126), the tables (138), the walk's band over its settings (139);
 # the squared error against the fate share beside total variation, on two fates (140, Appendix C) and on
@@ -579,10 +580,7 @@ run_stage PUBLISHED_TEST   "published 335-cell LARRY test set (101)"            
 run_stage SIMULATION       "simulated positive control (98)"                      s_simulation
 run_stage LEARNED_CONTROL  "learned-model pipeline on simulated snapshots (119)"  s_learned_control
 run_stage TABLE_GAIN       "gain over the kernel, three data sets (99)"           s_table_gain
-run_stage FIG2             "Figure 2 (99b)"                                       s_fig2
-run_stage RESOLUTION       "minimum detectable differences (102)"                 s_resolution
 run_stage MULTIPLICITY     "Holm correction over the 48 gains (118)"              s_multiplicity
-run_stage FIG3             "Figure 4 (103)"                                       s_fig3
 run_stage INCREMENT        "increment over the kernel (104, 104b)"                s_increment
 run_stage BRIER            "Brier score, raw and recalibrated (109)"              s_brier
 run_stage FIG_CONCEPT      "Figure 1 (113)"                                       s_fig_concept
@@ -592,8 +590,11 @@ run_stage MULTIFATE        "six fates on LARRY (117)"                           
 run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
 run_stage FURTHER          "further methods and controls, Appendix E (120-125)"   s_further
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
-run_stage COUNTS           "Table 5, task sizes, settings chosen by fit (128, 129, 131)" s_counts
-run_stage METRICS          "five metrics, Tables 2 and 7, squared error (137-141)" s_metrics
+run_stage COUNTS           "Table 4, task sizes, settings chosen by fit (128, 129, 131)" s_counts
+run_stage METRICS          "five metrics, Tables 6 and 7, squared error (137-141)" s_metrics
+run_stage FIG2             "Figure 2 (99b)"                                       s_fig2
+run_stage RESOLUTION       "minimum detectable differences (102)"                 s_resolution
+run_stage FIG3             "Figure 4 (103)"                                       s_fig3
 run_stage FIELDS           "fields without dynamics, LARRY and simulation, Figure 5 (130, 132-136, 144)" s_fields
 run_stage TERMINAL_SIM     "terminal states; trifurcation and growth (108)"       s_terminal_sim
 run_stage MIX              "the walk plus a little direction (111)"               s_mix

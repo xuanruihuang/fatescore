@@ -2,7 +2,7 @@
 
 Added 2026-12-02 with 137_metrics.py. On the calibration-sensitive metrics a second walk setting already
 separates from the reference walk (total variation on LARRY and reprogramming), so a gain must be read
-against the walk's band, as Fig. 3 does for AUROC. For every data set this computes each metric (AUROC as
+against the walk's band, as Fig. 2 does for AUROC. For every data set this computes each metric (AUROC as
 given; Brier score, accuracy and total variation recalibrated as in 137) for the walk at all 18 graph
 settings, and for every method--data set pair that 137 finds above the reference walk, the number of the
 18 settings its point estimate exceeds and its margin over the best setting.
