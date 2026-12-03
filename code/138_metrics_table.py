@@ -12,7 +12,7 @@ import sys
 import pandas as pd
 
 R = pd.read_csv(sys.argv[1])
-R = R[~R.method.str.startswith("kernel, other")]
+R = R[R.group == "panel"] if "group" in R else R[~R.method.str.startswith("kernel, other")]
 B = chr(92)
 ORDER = [("auroc", "raw", "AUROC (clones)", "this paper"),
          ("pearson", "raw", "Pearson $r$ (cells)", "Weinreb, PRESCIENT, Chreode, LIFT"),

@@ -52,6 +52,8 @@ def metrics(c, y, q):
 
 
 above = pd.read_csv(M137)
+if "group" in above:                      # the 48 pairs only (137 also scores the further methods)
+    above = above[above.group == "panel"]
 above = above[(above.separated == "above") & ((above.version == "recal") | above.metric.isin(["auroc", "pearson"]))
               & ~above.method.str.startswith("kernel, other")]
 rows = []

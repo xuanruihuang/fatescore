@@ -20,7 +20,9 @@ cross-fitted recalibration of 109 (logistic regression of the dominant fate on t
 prediction, 5 folds x 20 repetitions, out-of-fold); the recalibrated version is the main one. Every
 difference is oriented so that positive means better than the walk, with a paired bootstrap over clones
 (2,000 resamples, seed 97); above / below / not separated as in the paper. Pearson r is merged from
-126_pearson.py's output (cell level, the published unit).
+126_pearson.py's output (cell level, the published unit). Column `group`: panel (the 48 pairs; Holm
+over these), further (CytoTRACE kernel, Palantir, VIA, StaVia; added 2026-12-03), sanity (a second walk
+setting).
 
 Usage: 137_metrics.py <larry_featdir_all> <larry_labels.tsv> <ctm_featdir> <ctr_featdir> <pearson_gain.csv> <out.csv>
 """
@@ -42,6 +44,10 @@ src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "99_calibrat
            encoding="utf-8").read()
 NAMES = ast.literal_eval(src[src.index("NAMES = ") + 8: src.index("}", src.index("NAMES = ")) + 1])
 SANITY = {"cr_conn_n15_p50_d0": "kernel, other setting (n15 p50 d0)"}
+# the four further methods of Appendix E (added 2026-12-03 for Figure 2); kept out of the Holm correction,
+# which stays over the 48 pairs
+FURTHER = {"cr_cytotrace": "CytoTRACE kernel", "snap_palantir": "Palantir", "snap_via": "VIA",
+           "snap_stavia": "StaVia"}
 
 
 def logit(p):
@@ -116,7 +122,7 @@ def larry(name):
     return np.bincount(inv, weights=s[im], minlength=len(ucl)) / np.bincount(inv, minlength=len(ucl))
 
 
-P = {lab: larry(k) for k, lab in {**NAMES, **SANITY}.items()
+P = {lab: larry(k) for k, lab in {**NAMES, **SANITY, **FURTHER}.items()
      if os.path.exists(os.path.join(FALL, "nm_" + k + ".npy"))}
 rows += score("LARRY", y, q, larry("cr_conn_n30_p30_d1"), P)
 print("LARRY done", flush=True)
@@ -140,7 +146,7 @@ for ds, fd, pos in (("CellTag-multi haematopoiesis", CTM, "Mono"),
         return np.bincount(iv, weights=s[it], minlength=len(uc)) / np.bincount(iv, minlength=len(uc))
 
     sanity = {"cr_conn_all_n15_p50_d0": SANITY["cr_conn_n15_p50_d0"]}
-    Q = {lab: ct(k) for k, lab in {**NAMES, **sanity}.items()
+    Q = {lab: ct(k) for k, lab in {**NAMES, **sanity, **FURTHER}.items()
          if os.path.exists(os.path.join(fd, k + ".npy")) and os.path.exists(os.path.join(fd, k + "_log.json"))}
     rows += score(ds, yy, qq, ct("cr_conn_all_n30_p30_d1"), Q)
     print(ds, "done", flush=True)
@@ -148,7 +154,7 @@ for ds, fd, pos in (("CellTag-multi haematopoiesis", CTM, "Mono"),
 R = pd.DataFrame(rows)
 # Pearson r at the cell level (126), the published unit
 Pr = pd.read_csv(PEARSON)
-Pr = Pr[Pr.group == "panel"]
+Pr = Pr[Pr.group.isin(["panel", "further"])]
 R = pd.concat([R, pd.DataFrame(dict(dataset=Pr.dataset, method=Pr.method, metric="pearson", version="raw",
                                     value=Pr.r, walk=Pr.walk_r, gain=Pr.gain, lo=Pr.lo, hi=Pr.hi,
                                     p_boot=Pr.p_boot, separated=Pr.separated, n_clones=Pr.n_clones))],
@@ -165,12 +171,14 @@ def holm(p):
 
 
 # Holm over the 48 panel pairs, separately for each metric and version (as 118 does for AUROC)
+R["group"] = np.where(R.method.str.startswith("kernel, other"), "sanity",
+                      np.where(R.method.isin(list(FURTHER.values())), "further", "panel"))
 R["p_holm"] = np.nan
-for (met, ver), idx in R[~R.method.str.startswith("kernel, other")].groupby(["metric", "version"]).groups.items():
+for (met, ver), idx in R[R.group == "panel"].groupby(["metric", "version"]).groups.items():
     R.loc[idx, "p_holm"] = holm(R.loc[idx, "p_boot"].values)
 R.round(6).to_csv(OUT, index=False)
 
-panel = R[~R.method.str.startswith("kernel, other")]
+panel = R[R.group == "panel"]
 main = panel[(panel.version == "recal") | panel.metric.isin(["auroc", "pearson"])]
 print("\nPairs above / not separated / below the walk (main versions; Brier, accuracy, tv recalibrated):")
 tab = main.groupby(["metric", "separated"]).size().unstack(fill_value=0)

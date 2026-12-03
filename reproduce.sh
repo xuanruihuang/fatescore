@@ -258,11 +258,13 @@ s_score () {
 }
 
 # Section 3.1: the published LARRY benchmark on its 335 test cells, matched by barcode with the GEO
-# metadata -> out/weinreb_test_scores.csv.
+# metadata -> out/weinreb_test_scores.csv, and the five metrics on those cells -> out/weinreb_test_metrics.csv
+# (Figure 2; added 2026-12-03). It scores every prediction array in feat_all, so it runs after FURTHER.
 s_published_test () {
   need "$FIG5/clonal_fate_matrix.npy" "the Weinreb et al. Fig. 5 files (header, item 6)"
   need "$META" "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4185nnn/GSM4185642/suppl/"
-  OMP_NUM_THREADS=4 $PY -s "$CODE/101_weinreb_test_set.py" "$FIG5" "$H5" "$FALL" "$LAB" "$OUT/weinreb_test_scores.csv" "$META"
+  OMP_NUM_THREADS=4 $PY -s "$CODE/101_weinreb_test_set.py" "$FIG5" "$H5" "$FALL" "$LAB" "$OUT/weinreb_test_scores.csv" "$META" \
+    "$OUT/weinreb_test_metrics.csv"
 }
 
 # Section 5 simulation (98): main grid (Fig. 4), estimation-error axis (Fig. 5b) and uniform decay
@@ -280,11 +282,11 @@ s_table_gain () {
   OMP_NUM_THREADS=4 $PY -s "$CODE/99_calibrated_table.py" "$FALL" "$LAB" "$OUT/ctm_fate_scores.csv" "$OUT/ctr_fate_scores.csv" "$OUT/calibrated_table.csv"
 }
 
-# Figure 2 -> out/fig_gain.pdf: (a) the published LARRY test set (from PUBLISHED_TEST), (b) every method on
-# three data sets x five metrics (from METRICS, so this stage runs after it); prints the simulated band
-# ("band <lo>-<hi>"), kept for RESOLUTION.
+# Figure 2 -> out/fig_gain.pdf: every method on four data sets (the published LARRY test cells from
+# PUBLISHED_TEST, the three lineage data sets from METRICS, so this stage runs after it) x five metrics;
+# prints the simulated band ("band <lo>-<hi>"), kept for RESOLUTION.
 s_fig2 () {
-  $PY -s "$CODE/99b_fig_gain.py" "$OUT/calibrated_table.csv" "$OUT/weinreb_test_scores.csv" "$OUT/mechanism_sim.csv" \
+  $PY -s "$CODE/99b_fig_gain.py" "$OUT/weinreb_test_scores.csv" "$OUT/weinreb_test_metrics.csv" "$OUT/mechanism_sim.csv" \
     "$OUT/metrics137.csv" "$OUT/fig_gain.pdf" \
     | tee "$OUT/fig_gain_band.txt"
 }
@@ -537,8 +539,8 @@ s_fields () {
     "$OUT/mechanism_sim_noise.csv" "$OUT/mechanism_sim_wrong.csv" "$OUT/resolution.csv" "$OUT/fig_below.pdf"
 }
 
-# The 48 pairs on the five metrics of published fate benchmarks (Section 3.2, Figure 2e; Appendix C, Table 6 and
-# Table 7; added 2026-12-02): AUROC, Brier score, accuracy and total variation with and without
+# The 48 pairs, and the four further methods (Figure 2; added 2026-12-03), on the five metrics of published
+# fate benchmarks (Section 3.2, Figure 2; Appendix C, Tables 6 and 7; added 2026-12-02): AUROC, Brier score, accuracy and total variation with and without
 # recalibration (137, with Pearson r from 126), the tables (138), the walk's band over its settings (139);
 # the squared error against the fate share beside total variation, on two fates (140, Appendix C) and on
 # six (141, Appendix E; added 2026-12-03).
@@ -576,7 +578,6 @@ run_stage COSPAR           "CoSpar state-only (107)"                            
 run_stage USB_PACE         "USB and PACE (110)"                                   s_usb_pace
 run_stage PACE_PICK        "PACE preset chosen by fit (110b)"                     s_pace_pick
 run_stage SCORE            "fate shares (51) and CellTag-multi scores (97)"       s_score
-run_stage PUBLISHED_TEST   "published 335-cell LARRY test set (101)"              s_published_test
 run_stage SIMULATION       "simulated positive control (98)"                      s_simulation
 run_stage LEARNED_CONTROL  "learned-model pipeline on simulated snapshots (119)"  s_learned_control
 run_stage TABLE_GAIN       "gain over the kernel, three data sets (99)"           s_table_gain
@@ -589,6 +590,7 @@ run_stage READOUT          "learned models on fully reached clones (116)"       
 run_stage MULTIFATE        "six fates on LARRY (117)"                             s_multifate
 run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
 run_stage FURTHER          "further methods and controls, Appendix E (120-125)"   s_further
+run_stage PUBLISHED_TEST   "published 335-cell LARRY test set, after FURTHER (101)" s_published_test
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
 run_stage COUNTS           "Table 4, task sizes, settings chosen by fit (128, 129, 131)" s_counts
 run_stage METRICS          "five metrics, Tables 6 and 7, squared error (137-141)" s_metrics

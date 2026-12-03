@@ -15,7 +15,14 @@ by library and cell barcode, which is exact. Without it, they are matched by SPR
 rounded to two decimals; the Fig. 5 coordinate files differ from the metadata by up to 5e-4, so
 that route misses cells whose coordinates round differently (298 of 335 matched).
 
-Usage: 101_weinreb_test_set.py <fig5_dir> <h5ad> <featdir> <d2_labels.tsv> <out.csv> [<metadata.txt.gz>]
+With a seventh argument (added 2026-12-03 for Figure 2) it also writes the five metrics of the paper on
+the same cells, in the long format of 137_metrics.py: AUROC and Pearson r as above, and the Brier score,
+accuracy and total variation (|p - share|) raw and after a cross-fitted recalibration (logistic
+regression of share > 0.5 on the logit of the prediction, 5 folds grouped by clone, 20 repetitions,
+out-of-fold), each against the walk with the same bootstrap over clones.
+
+Usage: 101_weinreb_test_set.py <fig5_dir> <h5ad> <featdir> <d2_labels.tsv> <out.csv> [<metadata.txt.gz>
+       [<metrics_out.csv>]]
 """
 import glob
 import json
@@ -30,6 +37,7 @@ from sklearn.metrics import roc_auc_score
 
 F5, H5, FD, LAB, OUT = sys.argv[1:6]
 META = sys.argv[6] if len(sys.argv) > 6 else None
+MOUT = sys.argv[7] if len(sys.argv) > 7 else None
 ld = lambda n: np.load(os.path.join(F5, n + ".npy"), allow_pickle=True)  # noqa: E731
 tp, nm, early, held = ld("timepoints"), ld("neutrophil_monocyte_trajectory_mask"), ld("early_cells"), ld("heldout_mask")
 cfm = ld("clonal_fate_matrix")
@@ -135,6 +143,54 @@ for k, s in scores.items():
                      n_cells=len(yt), n_clones=len(ucl)))
 R = pd.DataFrame(rows).sort_values("r", ascending=False)
 R.to_csv(OUT, index=False)
+
+if MOUT is not None:
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedGroupKFold
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    def logit(p):
+        p = np.clip(p, 1e-4, 1 - 1e-4)
+        return np.log(p / (1 - p))
+
+    def recal(c, reps=20):
+        X = logit(c)[:, None]
+        out = np.zeros(len(lab))
+        for rep in range(reps):
+            for tr, te in StratifiedGroupKFold(5, shuffle=True, random_state=1000 + rep).split(X, lab, inv):
+                mod = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000)).fit(X[tr], lab[tr])
+                out[te] += mod.predict_proba(X[te])[:, 1]
+        return out / reps
+
+    FN = {"auroc": (lambda p, b: roc_auc_score(lab[b], p[b]), +1),
+          "pearson": (lambda p, b: pearsonr(p[b], yt[b])[0], +1),
+          "brier": (lambda p, b: float(np.mean((p[b] - lab[b]) ** 2)), -1),
+          "accuracy": (lambda p, b: float(np.mean((p[b] > 0.5) == (lab[b] == 1))), +1),
+          "tv": (lambda p, b: float(np.mean(np.abs(p[b] - yt[b]))), -1)}
+    VERSIONS = {"auroc": ["raw"], "pearson": ["raw"], "brier": ["raw", "recal"], "accuracy": ["raw", "recal"],
+                "tv": ["raw", "recal"]}
+    allc = np.arange(len(lab))
+    valid = [b for b in boots if lab[b].min() != lab[b].max()]
+    wv = {"raw": np.clip(ref, 0, 1), "recal": recal(ref)}
+    mrows = []
+    for k, sc in scores.items():
+        if np.std(sc) == 0:
+            continue
+        sv = {"raw": np.clip(sc, 0, 1), "recal": recal(sc)}
+        for name, (fn, sign) in FN.items():
+            for v in VERSIONS[name]:
+                p, w = (sc, ref) if name in ("auroc", "pearson") else (sv[v], wv[v])
+                bb = [b for b in valid if np.std(p[b]) > 0] if name == "pearson" else valid
+                d = np.array([sign * (fn(p, b) - fn(w, b)) for b in bb])
+                lo, hi = np.percentile(d, [2.5, 97.5])
+                val, wal = fn(p, allc), fn(w, allc)
+                mrows.append(dict(dataset="LARRY, published test", method=k, metric=name, version=v, value=val,
+                                  walk=wal, gain=sign * (val - wal), lo=lo, hi=hi,
+                                  separated="above" if lo > 0 else ("below" if hi < 0 else "not separated"),
+                                  n_cells=len(lab), n_clones=len(ucl)))
+    pd.DataFrame(mrows).round(6).to_csv(MOUT, index=False)
+    print("wrote %s (%d rows)" % (MOUT, len(mrows)))
 pd.set_option("display.width", 220)
 print(R.round(3).to_string(index=False))
 # the published methods on all 335 cells, for comparison with the papers' numbers
