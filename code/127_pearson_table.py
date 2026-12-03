@@ -14,7 +14,8 @@ SETS = ["LARRY", "CellTag-multi haematopoiesis", "CellTag-multi reprogramming"]
 ORDER = ["StationaryOT", "Waddington-OT", "CoSpar", "moscot", "PI-SDE", "PRESCIENT", "OT-CFM", "SB-CFM",
          "scNODE", "MIOFlow", "PACE", "scIMF", "USB", "real-time kernel", "velocity kernel",
          "velocity + connectivity", "pseudotime kernel", "velocity, steady state"]
-FURTHER = ["CytoTRACE kernel", "Palantir", "VIA", "StaVia"]
+FURTHER = ["CytoTRACE kernel", "Palantir", "VIA", "StaVia", "PBA", "FateID"]   # last two: 145, 146 (2026-12-03)
+REFERENCE = ["held-out clonal estimate"]                                       # 145; uses the clonal labels
 R = {(r["dataset"], r["method"]): r for r in csv.DictReader(open(SRC, encoding="utf-8"))}
 
 
@@ -54,6 +55,8 @@ L.append(BS + "midrule")
 L += [row(m) for m in ORDER]
 L.append(BS + "multicolumn{7}{@{}l}{" + BS + "emph{Further methods (Appendix~" + BS + "ref{app:further})}}" + EOL)
 L += [row(m) for m in FURTHER]
+L.append(BS + "multicolumn{7}{@{}l}{" + BS + "emph{Upper bound, uses the clonal labels}}" + EOL)
+L += [row(m) for m in REFERENCE if any((s_, m) in R for s_ in SETS)]
 L += [BS + "bottomrule", BS + "end{tabular}", BS + "end{table}"]
 open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(L) + "\n")
 print("wrote", OUT)

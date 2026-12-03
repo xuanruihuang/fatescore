@@ -4,7 +4,10 @@ Reads the outputs of 123_score_families.py (families_scores.csv, families_pairs.
 124_multistage_metrics.py (multistage_metrics.csv) and writes further_tables.tex, which is pasted
 into main.tex unchanged. Gains use the stored reference walk, as every other table of the paper.
 
-Usage: 125_further_tables.py <dir with the csv files> <out.tex>
+With a third argument, metrics137.csv (137_metrics.py), Table 8 also lists PBA, FateID and the held-out
+clonal estimate (145, 146; added 2026-12-03), scored as in Figure 2 (its own bootstrap draws).
+
+Usage: 125_further_tables.py <dir with the csv files> <out.tex> [<metrics137.csv>]
 """
 import csv
 import os
@@ -72,6 +75,18 @@ for lab, key in rows:
         r = S[(s, key)]
         cells += [n(r["auroc"]), ci(r["gain"], r["lo"], r["hi"])]
     L.append("%s & %s \\\\" % (lab, " & ".join(cells)))
+if len(sys.argv) > 3:                     # PBA, FateID and the held-out clonal estimate, from 137
+    A = {(r["dataset"], r["method"]): r for r in csv.DictReader(open(sys.argv[3], encoding="utf-8"))
+         if r["metric"] == "auroc"}
+    L.append(r"\multicolumn{7}{@{}l}{\emph{The published benchmark's methods, run here (scored as in "
+             r"Fig.~\ref{fig:gain})}} \\")
+    for lab, key in (("PBA", "PBA"), ("FateID", "FateID"),
+                     ("held-out clonal estimate (uses the clonal labels)", "held-out clonal estimate")):
+        cells = []
+        for s in SETS:
+            r = A[(s, key)]
+            cells += [n(r["value"]), ci(r["gain"], r["lo"], r["hi"])]
+        L.append("%s & %s \\\\" % (lab, " & ".join(cells)))
 L.append(r"\bottomrule")
 L.append(r"\end{tabular}")
 L.append(r"\end{table}")

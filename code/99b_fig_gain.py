@@ -52,8 +52,12 @@ lo_b, hi_b = band.min(), band.max()
 
 WS = pd.read_csv(WSC).set_index("method")
 k_r = WS.loc["cr_conn_n30_p30_d1", "r"]                      # the walk on the test cells, default setting
-k_lo, k_hi = WS.loc[[i for i in WS.index if i.startswith("cr_conn_n")], "r"].agg(["min", "max"])
-PRESCIENT_PUB = {"growth": 0.399, "none": 0.196}               # Yeo et al. 2021, mean over five seeds
+CONN = [i for i in WS.index if i.startswith("cr_conn_n")]
+WALK_PUB = {m: (WS.loc["cr_conn_n30_p30_d1", m], WS.loc[CONN, m].min(), WS.loc[CONN, m].max())
+            for m in ("r", "auroc")}
+k_r, k_lo, k_hi = WALK_PUB["r"]
+# Yeo et al. 2021, mean over five seeds: Pearson r and AUROC; the other three metrics are not published
+PRESCIENT_PUB = {"growth": {"pearson": 0.399, "auroc": 0.725}, "none": {"pearson": 0.196, "auroc": 0.601}}
 
 PEARSON_NAME = {"velocity kernel": "CellRank velocity kernel (dynamical)",     # Pearson r rows (126) name the
                 "velocity + connectivity": "CellRank velocity + connectivity kernel",   # kernels without the prefix
@@ -71,7 +75,8 @@ KEY = {"StationaryOT": "snap_statot", "Waddington-OT": "snap_wot", "CoSpar": "sn
        "CellRank real-time kernel": "snap_rtk_ub", "CellRank velocity kernel (dynamical)": "cr_velo",
        "CellRank velocity + connectivity kernel": "cr_vkck", "CellRank pseudotime kernel": "cr_pseudo",
        "CellRank velocity kernel (steady state)": "cr_lad_velocity_ss", "CytoTRACE kernel": "cr_cytotrace",
-       "Palantir": "snap_palantir", "VIA": "snap_via", "StaVia": "snap_stavia"}
+       "Palantir": "snap_palantir", "VIA": "snap_via", "StaVia": "snap_stavia", "PBA": "snap_pba",
+       "FateID": "snap_fateid", "held-out clonal estimate": "ref_heldout"}
 T["method"] = T["method"].map({v: k for k, v in KEY.items()}).fillna(T["method"])
 T["dataset"] = "test"
 M = pd.concat([M, T[M.columns.intersection(T.columns)]], ignore_index=True)
@@ -79,13 +84,14 @@ M = pd.concat([M, T[M.columns.intersection(T.columns)]], ignore_index=True)
 PUB = [("held-out upper bound", "published: held-out clonal (upper bound)"),
        ("PRESCIENT, weighted", "pub:growth"), ("PRESCIENT, unweighted", "pub:none"),
        ("FateID", "published: FateID"), ("PBA", "published: PBA"), ("Waddington-OT", "published: WOT")]
-GROUPS = [("couplings", ["StationaryOT", "Waddington-OT", "CoSpar", "moscot"]),
+GROUPS = [("upper bound, uses the clonal labels", ["held-out clonal estimate"]),
+          ("couplings", ["StationaryOT", "Waddington-OT", "CoSpar", "moscot"]),
           ("learned generative models", ["PI-SDE", "PRESCIENT", "OT-CFM", "SB-CFM", "scNODE", "MIOFlow", "PACE",
                                          "scIMF", "USB"]),
           ("CellRank kernels", ["CellRank real-time kernel", "CellRank velocity kernel (dynamical)",
                                 "CellRank velocity + connectivity kernel", "CellRank pseudotime kernel",
                                 "CellRank velocity kernel (steady state)", "CytoTRACE kernel"]),
-          ("trajectory methods", ["Palantir", "VIA", "StaVia"])]
+          ("trajectory and fate-bias methods", ["Palantir", "VIA", "StaVia", "PBA", "FateID"])]
 SHORT = {"CellRank real-time kernel": "real-time kernel", "CellRank velocity kernel (dynamical)": "velocity kernel",
          "CellRank velocity + connectivity kernel": "velocity + connectivity",
          "CellRank pseudotime kernel": "pseudotime kernel",
@@ -97,19 +103,24 @@ METRICS = [("auroc", "raw", "AUROC"), ("pearson", "raw", "Pearson $r$"), ("brier
 
 # ---- rows
 AU = M[(M.metric == "auroc") & (M.dataset != "test")].groupby("method").gain.mean()
-rows, heads, y = [], [], 0.0                     # rows: (y, label, kind, key)
-heads.append((y, "as published (test cells only)"))
+rows, heads, y = [], [], 0.35                    # rows: (y, label, kind, key)
+for g, ms in GROUPS:                             # every method run here, on every data set
+    ms = sorted([m for m in ms if m in AU.index], key=lambda m: -AU[m])
+    if not ms:
+        continue
+    y -= 0.35
+    heads.append((y, g))
+    y -= 1
+    for m in ms:
+        rows.append((y, SHORT.get(m, m), "run", m))
+        y -= 1
+y -= 0.35                                        # the published values, test cells only, at the bottom so
+y_pub = y                                        # that the key can sit beside them
+heads.append((y, "as published (LARRY test cells only)"))
 y -= 1
 for lab, key in PUB:
     rows.append((y, lab, "pub", key))
     y -= 1
-for g, ms in GROUPS:
-    y -= 0.35
-    heads.append((y, g))
-    y -= 1
-    for m in sorted([m for m in ms if m in AU.index], key=lambda m: -AU[m]):
-        rows.append((y, SHORT.get(m, m), "run", m))
-        y -= 1
 y_bot = y + 0.5
 
 # ---- colours
@@ -133,14 +144,21 @@ def colour_of(pct, sep):
 
 
 # ---- figure, drawn at print size with 7-pt text
-ROW_IN, HEAD_IN, KEY_IN = 0.112, 0.98, 0.74
-H = (0.6 - y_bot) * ROW_IN + HEAD_IN + KEY_IN
+ROW_IN, HEAD_IN, BOT_IN = 0.112, 0.98, 0.04
+H = (0.6 - y_bot) * ROW_IN + HEAD_IN + BOT_IN
 fig = plt.figure(figsize=(fs.TEXT, H))
 fig.set_layout_engine("none")                     # axes are placed by hand
 LEFT = 1.2
-ax = fig.add_axes([LEFT / fs.TEXT, KEY_IN / H, 1 - (LEFT + 0.05) / fs.TEXT, 1 - (KEY_IN + HEAD_IN) / H])
+ax = fig.add_axes([LEFT / fs.TEXT, BOT_IN / H, 1 - (LEFT + 0.05) / fs.TEXT, 1 - (BOT_IN + HEAD_IN) / H])
 GAP = 0.55
 xg = [g * (len(METRICS) + GAP) for g in range(len(DS))]
+X0, X1 = -0.6, xg[-1] + len(METRICS) - 0.4
+UNIT = (fs.TEXT - LEFT - 0.05) / (X1 - X0)       # inches per column
+
+
+def at(xd, yd):                                   # data coordinates to inches from the lower left
+    return LEFT + (xd - X0) * UNIT, BOT_IN + (yd - y_bot) * ROW_IN
+
 missing = []
 for g, (ds, dname) in enumerate(DS):
     E = M[M.dataset == ds]
@@ -149,12 +167,13 @@ for g, (ds, dname) in enumerate(DS):
         F = E[(E.metric == met) & (E.version == ver)].set_index("method")
         for yy, lab, kind, key in rows:
             mark = False
-            if kind == "pub" and (ds != "test" or (key.startswith("pub:") and met != "pearson")):
-                continue                           # not applicable: published for the test cells only,
-            if kind == "pub" and key.startswith("pub:"):   # PRESCIENT's paper gives Pearson r only
-                v = PRESCIENT_PUB[key[4:]]
-                sep = "below" if v < k_lo else ("above" if v > k_hi else "not separated")
-                face, mark = colour_of(100 * (v - k_r) / k_r, sep), True
+            if kind == "pub" and (ds != "test" or (key.startswith("pub:") and met not in ("pearson", "auroc"))):
+                continue                           # not applicable: published for the test cells only;
+            if kind == "pub" and key.startswith("pub:"):   # PRESCIENT's paper gives Pearson r and AUROC
+                v = PRESCIENT_PUB[key[4:]][met]
+                w, w_lo, w_hi = WALK_PUB["r" if met == "pearson" else "auroc"]
+                sep = "below" if v < w_lo else ("above" if v > w_hi else "not separated")
+                face, mark = colour_of(100 * (v - w) / w, sep), True
             else:
                 face = NONE                        # run here but no result: velocity kernels on
                 if key in F.index:                 # CellTag-multi, which has no splicing layer
@@ -171,11 +190,7 @@ for g, (ds, dname) in enumerate(DS):
         ax.text(x, 0.75, head, rotation=90, ha="center", va="bottom", fontsize=7, color=fs.INK2)
     ax.text(xg[g] + (len(METRICS) - 1) / 2, 0.75 + 5.6, dname, ha="center", va="bottom", fontsize=7,
             color=fs.INK, linespacing=1.0)
-pub_y = [r[0] for r in rows if r[2] == "pub"]
-ax.text((xg[1] + xg[-1] + len(METRICS) - 1) / 2, (pub_y[0] + pub_y[-1]) / 2,
-        "published for the benchmark's test cells only", ha="center", va="center", fontsize=7,
-        color=fs.MUTED, style="italic")
-ax.set_xlim(-0.6, xg[-1] + len(METRICS) - 0.4)
+ax.set_xlim(X0, X1)
 ax.set_ylim(y_bot, 0.6)
 ax.set_xticks([])
 ax.set_yticks([r[0] for r in rows])
@@ -188,8 +203,9 @@ for yy, g in heads:
     ax.text(0.06 / fs.TEXT, yy, g, transform=tr, ha="left", va="center", fontsize=7, color=fs.MUTED,
             style="italic")
 
-# ---- key
-kx = fig.add_axes([(LEFT + 0.1) / fs.TEXT, 0.44 / H, 1.75 / fs.TEXT, 0.1 / H])
+# ---- key, beside the published rows
+kx0, ky0 = at(xg[1] - 0.42, y_pub - 2.6)
+kx = fig.add_axes([kx0 / fs.TEXT, ky0 / H, 1.55 / fs.TEXT, 0.1 / H])
 xs = np.linspace(-NEG_CLIP, POS_CLIP, 351)
 kx.imshow([[colour_of(v, "below" if v < 0 else "above") for v in xs]], extent=(-NEG_CLIP, POS_CLIP, 0, 1),
           aspect="auto")
@@ -205,14 +221,18 @@ kx.text(-NEG_CLIP, 1.3, "below the walk", transform=kx.get_xaxis_transform(), ha
         fontsize=7, color=fs.INK2)
 kx.text(POS_CLIP, 1.3, "above", transform=kx.get_xaxis_transform(), ha="right", va="bottom", fontsize=7,
         color=fs.INK2)
-fig.text((LEFT + 0.1 + 0.875) / fs.TEXT, 0.03 / H, "difference from the walk, % of its score", ha="center",
-         va="bottom", fontsize=7, color=fs.INK)
-sw = [Patch(facecolor="white", edgecolor=fs.AXIS, lw=0.6, label="not separated from the walk"),
-      Patch(facecolor=NONE, edgecolor=NONE, lw=0.5, label="no splicing layer (velocity kernels on CellTag-multi)"),
-      Line2D([], [], marker="o", ls="", ms=3.4, mfc="none", mec=fs.INK, mew=0.6,
-             label="published, not paired: against the walk's range over 18 graph settings")]
-fig.legend(handles=sw, loc="lower left", bbox_to_anchor=((LEFT + 2.15) / fs.TEXT, 0.06 / H), fontsize=7,
-           handlelength=1.3, labelspacing=0.35)
+fig.text((kx0 + 0.775) / fs.TEXT, (ky0 - 0.3) / H, "difference from the walk, % of its score",
+         ha="center", va="top", fontsize=7, color=fs.INK)
+sw = [Patch(facecolor="white", edgecolor=fs.AXIS, lw=0.6, label="not separated from the walk")]
+if missing:
+    velo = all(m.startswith("CellRank velocity") and d.startswith("CellTag") for m, d, _ in missing)
+    sw.append(Patch(facecolor=NONE, edgecolor=NONE, lw=0.5,
+                    label="no result (no splicing layer)" if velo else "no result"))
+sw.append(Line2D([], [], marker="o", ls="", ms=3.4, mfc="none", mec=fs.INK, mew=0.6,
+                 label="published, not paired: against the\nwalk's range over 18 graph settings"))
+lx0, ly0 = at(xg[2] + 1.0, y_bot)
+fig.legend(handles=sw, loc="lower left", bbox_to_anchor=(lx0 / fs.TEXT, ly0 / H), fontsize=7,
+           handlelength=1.3, labelspacing=0.35, borderaxespad=0, borderpad=0.2)
 fs.save(fig, OUT)
 print("cells without a result:", len(missing), sorted({(m, d) for m, d, _ in missing}))
 print("walk r on the test cells %.3f, settings %.3f to %.3f" % (k_r, k_lo, k_hi))

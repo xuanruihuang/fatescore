@@ -21,8 +21,8 @@ prediction, 5 folds x 20 repetitions, out-of-fold); the recalibrated version is 
 difference is oriented so that positive means better than the walk, with a paired bootstrap over clones
 (2,000 resamples, seed 97); above / below / not separated as in the paper. Pearson r is merged from
 126_pearson.py's output (cell level, the published unit). Column `group`: panel (the 48 pairs; Holm
-over these), further (CytoTRACE kernel, Palantir, VIA, StaVia; added 2026-12-03), sanity (a second walk
-setting).
+over these), further (CytoTRACE kernel, Palantir, VIA, StaVia; then PBA, FateID and the held-out clonal
+estimate; added 2026-12-03), sanity (a second walk setting).
 
 Usage: 137_metrics.py <larry_featdir_all> <larry_labels.tsv> <ctm_featdir> <ctr_featdir> <pearson_gain.csv> <out.csv>
 """
@@ -47,7 +47,8 @@ SANITY = {"cr_conn_n15_p50_d0": "kernel, other setting (n15 p50 d0)"}
 # the four further methods of Appendix E (added 2026-12-03 for Figure 2); kept out of the Holm correction,
 # which stays over the 48 pairs
 FURTHER = {"cr_cytotrace": "CytoTRACE kernel", "snap_palantir": "Palantir", "snap_via": "VIA",
-           "snap_stavia": "StaVia"}
+           "snap_stavia": "StaVia", "snap_pba": "PBA", "snap_fateid": "FateID",
+           "ref_heldout": "held-out clonal estimate"}   # last three: 145, 146 (added 2026-12-03)
 
 
 def logit(p):

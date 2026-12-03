@@ -259,7 +259,7 @@ s_score () {
 
 # Section 3.1: the published LARRY benchmark on its 335 test cells, matched by barcode with the GEO
 # metadata -> out/weinreb_test_scores.csv, and the five metrics on those cells -> out/weinreb_test_metrics.csv
-# (Figure 2; added 2026-12-03). It scores every prediction array in feat_all, so it runs after FURTHER.
+# (Figure 2; added 2026-12-03). It scores every prediction array in feat_all, so it runs after FURTHER and BENCH.
 s_published_test () {
   need "$FIG5/clonal_fate_matrix.npy" "the Weinreb et al. Fig. 5 files (header, item 6)"
   need "$META" "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM4185nnn/GSM4185642/suppl/"
@@ -509,6 +509,21 @@ s_further () {
   $PY -s "$CODE/125_further_tables.py" "$OUT/families" "$OUT/families/further_tables.tex"
 }
 
+# PBA and FateID, the other two methods of the published LARRY benchmark, and its held-out clonal
+# estimate, run here on every data set (Figure 2; added 2026-12-03): 145 (PBA, held-out estimate) and
+# 146 (FateID 0.2.2 in its own conda-forge environment, R_ENV).
+R_ENV=${R_ENV:-$ROOT/ext/env_fateid}
+s_bench_install () {
+  [ -x "$R_ENV/bin/Rscript" ] || conda create -y -q -p "$R_ENV" --override-channels -c conda-forge r-base=4.5 r-fateid=0.2.2 r-jsonlite
+}
+s_bench () {
+  for D in "$FCTM ctm $FCTM/labels.tsv Mono" "$FALL larry $LAB Neutrophil" "$FCTR ctr $FCTR/labels.tsv reprogramming"; do
+    set -- $D
+    $PY -s "$CODE/145_pba_heldout.py" "$OUT/traj_input/$2.npz" "$1" "$3" --pos "$4"
+    $PY -s "$CODE/146_fateid.py" "$OUT/traj_input/$2.npz" "$1" "$3" "$OUT/fateid_work/$2" --rscript "$R_ENV/bin/Rscript"
+  done
+}
+
 # Pearson r on all three data sets, as a gain over the walk (Appendix C, Table 5; added 2026-12-01
 # after a reader asked whether Pearson and AUROC agree; reads the arrays of the panel and of FURTHER).
 s_pearson () {
@@ -550,6 +565,13 @@ s_metrics () {
   $PY -s "$CODE/139_metrics_band.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/metrics137.csv" "$OUT/metrics_band139.csv"
   $PY -s "$CODE/140_share_score.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/share140.csv"
   $PY -s "$CODE/141_multistage_sq.py" "$H5" "$FALL" "$LAB" "$OUT/families/multistage_sq141.csv"
+  # PBA's source rate on LARRY (Appendix E); after PUBLISHED_TEST, which scores every nm_ array in feat_all
+  for SC in 0.0005 0.005 0.5; do
+    $PY -s "$CODE/145_pba_heldout.py" "$OUT/traj_input/larry.npz" "$FALL" "$LAB" --pos Neutrophil --methods pba --source $SC --tag _s$SC
+  done
+  $PY -s "$CODE/145b_pba_scale.py" "$FALL" "$LAB" "$OUT/pba_scale.csv" "" _s0.0005 _s0.005 _s0.5
+  # Table 8 again, now with PBA, FateID and the held-out clonal estimate from metrics137 (Appendix E)
+  $PY -s "$CODE/125_further_tables.py" "$OUT/families" "$OUT/families/further_tables.tex" "$OUT/metrics137.csv"
 }
 
 # The six figure files main.tex includes (icml/figures/).
@@ -590,7 +612,9 @@ run_stage READOUT          "learned models on fully reached clones (116)"       
 run_stage MULTIFATE        "six fates on LARRY (117)"                             s_multifate
 run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
 run_stage FURTHER          "further methods and controls, Appendix E (120-125)"   s_further
-run_stage PUBLISHED_TEST   "published 335-cell LARRY test set, after FURTHER (101)" s_published_test
+run_stage BENCH_INSTALL    "FateID environment (conda-forge)"                     s_bench_install
+run_stage BENCH            "PBA, FateID, held-out clonal estimate (145, 146)"     s_bench
+run_stage PUBLISHED_TEST   "published 335-cell LARRY test set, after BENCH (101)" s_published_test
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
 run_stage COUNTS           "Table 4, task sizes, settings chosen by fit (128, 129, 131)" s_counts
 run_stage METRICS          "five metrics, Tables 6 and 7, squared error (137-141)" s_metrics

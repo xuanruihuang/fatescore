@@ -1,4 +1,4 @@
-"""LaTeX table of the 48 method-data set AUROC gains of Fig. 2b (main.tex, Appendix "Scoring tool and statistics").
+"""LaTeX table of the 48 method-data set AUROC gains of Fig. 2 (main.tex, Appendix "Scoring tool and statistics").
 
 Reads out/calibrated_table.csv (99_calibrated_table.py) and writes gain_table.tex, pasted into main.tex
 unchanged, so that the counts in the text (36 below, 12 not separated, minimum detectable differences)

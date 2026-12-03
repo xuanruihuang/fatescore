@@ -38,7 +38,8 @@ PANEL = {"snap_statot": "StationaryOT", "snap_wot": "Waddington-OT", "snap_cospa
          "cr_vkck": "velocity + connectivity", "cr_pseudo": "pseudotime kernel",
          "cr_lad_velocity_ss": "velocity, steady state"}
 FURTHER = {"cr_cytotrace": "CytoTRACE kernel", "snap_palantir": "Palantir", "snap_via": "VIA",
-           "snap_stavia": "StaVia"}
+           "snap_stavia": "StaVia", "snap_pba": "PBA", "snap_fateid": "FateID",
+           "ref_heldout": "held-out clonal estimate"}   # last three: 145, 146 (added 2026-12-03)
 DS = [("LARRY", "feat_all", "Neutrophil", "cr_conn_n30_p30_d1", "cr_conn_n*_p*_d*"),
       ("CellTag-multi haematopoiesis", "feat_ctm", "Mono", "cr_conn_all_n30_p30_d1", "cr_conn_all_n*_p*_d*"),
       ("CellTag-multi reprogramming", "feat_ctr", "reprogramming", "cr_conn_all_n30_p30_d1",
