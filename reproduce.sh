@@ -265,13 +265,8 @@ s_published_test () {
   OMP_NUM_THREADS=4 $PY -s "$CODE/101_weinreb_test_set.py" "$FIG5" "$H5" "$FALL" "$LAB" "$OUT/weinreb_test_scores.csv" "$META"
 }
 
-# Figure 1 -> out/fig_published.pdf
-s_fig1 () {
-  $PY -s "$CODE/101b_fig_published.py" "$OUT/weinreb_test_scores.csv" "$OUT/fig_published.pdf"
-}
-
-# Section 5 simulation (98): main grid (Fig. 3a, the green band of Fig. 2), estimation-error axis
-# (Fig. 3b) and uniform decay with fate-wrong dynamics (Fig. 3c). The grids of the last two are
+# Section 5 simulation (98): main grid (Fig. 4), estimation-error axis (Fig. 5b) and uniform decay
+# with fate-wrong dynamics (Fig. 5c). The grids of the last two are
 # those of the reported tables (priming 0.1/0.2, noise 0-1; priming 0.2, delta -0.5/0/0.5,
 # decay 0-2); the exact command lines were not recorded.
 s_simulation () {
@@ -285,9 +280,11 @@ s_table_gain () {
   OMP_NUM_THREADS=4 $PY -s "$CODE/99_calibrated_table.py" "$FALL" "$LAB" "$OUT/ctm_fate_scores.csv" "$OUT/ctr_fate_scores.csv" "$OUT/calibrated_table.csv"
 }
 
-# Figure 2 -> out/fig_gain.pdf; prints the simulated band ("band <lo>-<hi>"), kept for RESOLUTION.
+# Figure 2 -> out/fig_gain.pdf: (a) the published LARRY test set (from PUBLISHED_TEST), (b-d) the three
+# data sets; prints the simulated band ("band <lo>-<hi>"), kept for RESOLUTION.
 s_fig2 () {
-  $PY -s "$CODE/99b_fig_gain.py" "$OUT/calibrated_table.csv" "$OUT/mechanism_sim.csv" "$OUT/fig_gain.pdf" \
+  $PY -s "$CODE/99b_fig_gain.py" "$OUT/calibrated_table.csv" "$OUT/weinreb_test_scores.csv" "$OUT/mechanism_sim.csv" \
+    "$OUT/fig_gain.pdf" \
     | tee "$OUT/fig_gain_band.txt"
 }
 
@@ -300,7 +297,7 @@ s_resolution () {
   $PY -s "$CODE/102_resolution.py" "$OUT/calibrated_table.csv" "$1" "$2" "$OUT/resolution.csv"
 }
 
-# Figure 5 -> out/fig_mechanism.pdf (the positive control alone since 2026-12-03)
+# Figure 4 -> out/fig_mechanism.pdf (the positive control alone since 2026-12-03)
 s_fig3 () {
   $PY -s "$CODE/103_fig_mechanism.py" "$OUT/mechanism_sim.csv" "$OUT/resolution.csv" "$OUT/fig_mechanism.pdf"
 }
@@ -430,14 +427,14 @@ s_tool_check () {
   (cd "$ROOT/tool" && PYTHONPATH="$ROOT/tool" $PY -s tests/test_core.py)
 }
 
-# Figure 4: where the score comes from (115); classifier rows from LARRY_EXPR_REF's outputs.
+# Figure 3: where the score comes from (115); classifier rows from LARRY_EXPR_REF's outputs.
 s_fig_source () {
   need "$OUT/ev_d2_bootstrap.csv" "stage LARRY_EXPR_REF"
   $PY -s "$CODE/115_fig_source.py" "$OUT/ev_d2" "$FD2" "$FALL" "$LAB" "$OUT/calibrated_table.csv" \
     "$OUT/fig_source.pdf"
 }
 
-# Figure 7: held-out time point against the gain over the walk (114).
+# Figure 6: held-out time point against the gain over the walk (114).
 s_fig_heldout () {
   need "$OUT/heldout/summary_110.csv" "stages HELDOUT_LEARNED and USB_PACE"
   $PY -s "$CODE/114_fig_heldout_fate.py" "$OUT/calibrated_table.csv" "$OUT/heldout/summary_110.csv" \
@@ -534,7 +531,7 @@ s_fields () {
   mt $PY -s "$CODE/133_sim_no_forward.py" "$OUT/sim_no_forward133.csv"
   mt $PY -s "$CODE/135_sim_softmax.py" "$OUT/sim_softmax135.csv"
     $PY -s "$CODE/136_mechanism_numbers.py" "$OUT" | tee "$OUT/mechanism_numbers.txt"
-  # Figure 6 (Section 6; added 2026-12-03): the field without fate on LARRY and the simulated error axes
+  # Figure 5 (Section 6; added 2026-12-03): the field without fate on LARRY and the simulated error axes
   $PY -s "$CODE/144_fig_below.py" "$OUT/kernel_cost134.csv" "$OUT/ladder_fate.csv" "$OUT/mechanism_sim.csv" \
     "$OUT/mechanism_sim_noise.csv" "$OUT/mechanism_sim_wrong.csv" "$OUT/resolution.csv" "$OUT/fig_below.pdf"
 }
@@ -550,14 +547,12 @@ s_metrics () {
   $PY -s "$CODE/139_metrics_band.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/metrics137.csv" "$OUT/metrics_band139.csv"
   $PY -s "$CODE/140_share_score.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/share140.csv"
   $PY -s "$CODE/141_multistage_sq.py" "$H5" "$FALL" "$LAB" "$OUT/families/multistage_sq141.csv"
-  # Figure 3 again, now with the five-metric strip (stage FIG2 drew it before the metrics existed)
-  $PY -s "$CODE/99b_fig_gain.py" "$OUT/calibrated_table.csv" "$OUT/mechanism_sim.csv" "$OUT/fig_gain.pdf" "$OUT/metrics137.csv"
 }
 
-# The seven figure files main.tex includes (icml/figures/).
+# The six figure files main.tex includes (icml/figures/).
 s_figures_copy () {
   mkdir -p "$ROOT/icml/figures"
-  cp "$OUT/fig_concept.pdf" "$OUT/fig_published.pdf" "$OUT/fig_gain.pdf" "$OUT/fig_source.pdf" \
+  cp "$OUT/fig_concept.pdf" "$OUT/fig_gain.pdf" "$OUT/fig_source.pdf" \
     "$OUT/fig_mechanism.pdf" "$OUT/fig_below.pdf" "$OUT/fig_heldout_fate.pdf" "$ROOT/icml/figures/"
 }
 
@@ -581,26 +576,25 @@ run_stage USB_PACE         "USB and PACE (110)"                                 
 run_stage PACE_PICK        "PACE preset chosen by fit (110b)"                     s_pace_pick
 run_stage SCORE            "fate shares (51) and CellTag-multi scores (97)"       s_score
 run_stage PUBLISHED_TEST   "published 335-cell LARRY test set (101)"              s_published_test
-run_stage FIG1             "Figure 2 (101b)"                                      s_fig1
 run_stage SIMULATION       "simulated positive control (98)"                      s_simulation
 run_stage LEARNED_CONTROL  "learned-model pipeline on simulated snapshots (119)"  s_learned_control
 run_stage TABLE_GAIN       "gain over the kernel, three data sets (99)"           s_table_gain
-run_stage FIG2             "Figure 3 (99b)"                                       s_fig2
+run_stage FIG2             "Figure 2 (99b)"                                       s_fig2
 run_stage RESOLUTION       "minimum detectable differences (102)"                 s_resolution
 run_stage MULTIPLICITY     "Holm correction over the 48 gains (118)"              s_multiplicity
-run_stage FIG3             "Figure 5 (103)"                                       s_fig3
+run_stage FIG3             "Figure 4 (103)"                                       s_fig3
 run_stage INCREMENT        "increment over the kernel (104, 104b)"                s_increment
 run_stage BRIER            "Brier score, raw and recalibrated (109)"              s_brier
 run_stage FIG_CONCEPT      "Figure 1 (113)"                                       s_fig_concept
-run_stage FIG_SOURCE       "Figure 4 (115)"                                       s_fig_source
+run_stage FIG_SOURCE       "Figure 3 (115)"                                       s_fig_source
 run_stage READOUT          "learned models on fully reached clones (116)"         s_readout
 run_stage MULTIFATE        "six fates on LARRY (117)"                             s_multifate
 run_stage FURTHER_INSTALL  "Palantir and pyVIA environment"                       s_further_install
 run_stage FURTHER          "further methods and controls, Appendix E (120-125)"   s_further
 run_stage PEARSON          "Pearson r as a gain over the walk, Appendix C (126-127)" s_pearson
 run_stage COUNTS           "Table 5, task sizes, settings chosen by fit (128, 129, 131)" s_counts
-run_stage METRICS          "five metrics, Tables 2 and 7, Figure 3 strip, squared error (137-141, 99b)" s_metrics
-run_stage FIELDS           "fields without dynamics, LARRY and simulation, Figure 6 (130, 132-136, 144)" s_fields
+run_stage METRICS          "five metrics, Tables 2 and 7, squared error (137-141)" s_metrics
+run_stage FIELDS           "fields without dynamics, LARRY and simulation, Figure 5 (130, 132-136, 144)" s_fields
 run_stage TERMINAL_SIM     "terminal states; trifurcation and growth (108)"       s_terminal_sim
 run_stage MIX              "the walk plus a little direction (111)"               s_mix
 run_stage HARD_CELLS       "clones whose state leaves fate open (112)"            s_hard_cells
@@ -608,7 +602,7 @@ run_stage PRESCIENT_REPRO  "PRESCIENT reproduction, Appendix A (105)"           
 run_stage LABELLING        "metabolic labelling and cell cycle (91)"              s_labelling
 run_stage HELDOUT          "held-out time point (90)"                             s_heldout
 run_stage HELDOUT_LEARNED  "held-out time point, learned models (106)"            s_heldout_learned
-run_stage FIG_HELDOUT      "Figure 7 (114)"                                        s_fig_heldout
+run_stage FIG_HELDOUT      "Figure 6 (114)"                                        s_fig_heldout
 run_stage TOOL_CHECK       "scoring tool self-check"                              s_tool_check
 run_stage FIGURES_COPY     "figures into icml/figures"                            s_figures_copy
 echo "done; results in $OUT, logs in $LOG, figures in $ROOT/icml/figures"
