@@ -13,8 +13,8 @@ accuracy and total variation after cross-fitted recalibration.
 Colour: the gain over the walk as a percentage of the walk's score, oriented so that positive is better
 (the Brier score and total variation enter as walk minus method); purple below the walk (darker further
 below, clipped at -25%), gold above it (clipped at +10%), white when the 95% paired bootstrap interval
-over clones covers zero; grey where a method run here has no result (the velocity kernels on CellTag-multi,
-which has no splicing layer); blank where a result cannot exist (the published methods off the test cells,
+over clones covers zero; grey where a method run here has no result (the velocity kernels on CellTag-multi
+until 2026-12-04, when 147/148 counted its splicing layer from the raw reads; none since); blank where a result cannot exist (the published methods off the test cells,
 PRESCIENT's paper on metrics other than Pearson r). PRESCIENT's published values (Yeo et al. 2021,
 Pearson r only, own pipeline on all 335 cells) are not paired: they are compared with the walk's range
 over its 18 graph settings (out/weinreb_test_scores.csv) and marked with a circle.

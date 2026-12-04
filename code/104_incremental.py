@@ -9,7 +9,8 @@ out-of-fold probabilities are averaged over repetitions per clone; the metric is
 two-predictor model minus that of the kernel alone, with a paired bootstrap over clones (2,000
 resamples, seed 97). Unlike the gain, this asks whether the method carries fate information the
 walk lacks, even if the method alone scores lower. Sanity rows: the kernel at another graph
-setting in place of a method.
+setting in place of a method. Column p: two-sided bootstrap p-value (twice the smaller share of
+resamples on either side of zero, at least 1/2,000), for a Holm correction over the pairs.
 
 Usage: 104_incremental.py <larry_featdir_all> <larry_labels.tsv> <ctm_featdir> <ctr_featdir> <out.csv>
 """
@@ -57,10 +58,12 @@ def score(ds, y, ref, preds):
         d = [roc_auc_score(y[b], pb[b]) - roc_auc_score(y[b], pa[b]) for b in B if y[b].min() != y[b].max()]
         lo, hi = np.percentile(d, [2.5, 97.5])
         inc = roc_auc_score(y, pb) - roc_auc_score(y, pa)
+        dd = np.array(d)  # two-sided bootstrap p as in 118 (added 2026-12-04, for the Holm check of App. C)
+        pboot = max(2 * min((dd <= 0).mean(), (dd >= 0).mean()), 1 / 2000)
         rows.append(dict(dataset=ds, method=lab, auroc_method=roc_auc_score(y, c),
                          auroc_kernel_cv=roc_auc_score(y, pa), auroc_both_cv=roc_auc_score(y, pb),
                          increment=inc, lo=lo, hi=hi, mdd=0.714 * (hi - lo), n_clones=len(y),
-                         adds=("yes" if lo > 0 else "no")))
+                         adds=("yes" if lo > 0 else "no"), p=pboot))
     return rows
 
 

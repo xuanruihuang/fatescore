@@ -34,3 +34,16 @@ filtered count matrices and no alignments, while the 68 raw libraries (34
 scRNA-seq, 34 scATAC-seq, 636 GB) are in SRA under BioProject PRJNA894147.
 Neither file was downloaded into the analysis data directory; both are kept
 beside it at `<ROOT>/celltagmulti_clones/`.
+
+Raw reads, added 2026-12-04. CellRank's three velocity kernels need spliced and
+unspliced counts, which the GEO matrices of CellTag-multi lack, so the 30
+scRNA-seq runs behind the two data sets (haematopoiesis SRR22047962-SRR22047970,
+reprogramming SRR22031931-SRR22031951; each run with its GEO sample in
+`code/147_ctm_runs.tsv`) were read from NCBI's public SRA mirror,
+https://sra-pub-run-odp.s3.amazonaws.com/sra/<run>/<run> (430 GB in all, 1.7 to
+24 GB per run), into a RAM disk, counted by `code/147_ctm_splice_quant.sh` and
+deleted library by library. The reference is 10x Genomics' mm10-3.0.0,
+https://cf.10xgenomics.com/supp/cell-exp/refdata-cellranger-mm10-3.0.0.tar.gz
+(`code/147_ctm_ref.sh`), the GEO matrices' genome without its three transgenes.
+Only the per-library count arrays are kept, `out/ctm_velo/solo/<GSM>.npz`
+(8.9 GB). SRA data are public domain (NCBI).

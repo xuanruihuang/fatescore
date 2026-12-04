@@ -3,7 +3,7 @@
 Added 2026-12-02 (user: one main metric is too few). The published works score clonal fate with
 different metrics: Pearson r with the clone's fate share (Weinreb et al., PRESCIENT, Chreode, LIFT; computed
 at the cell level in 126_pearson.py), the Brier score (LineageFlow), and dominant-fate accuracy and total
-variation from the sisters' distribution (MultistageOT); ours is the clone-level AUROC. This scores the 48
+variation from the sisters' distribution (MultistageOT); ours is the clone-level AUROC. This scores the 54
 method--data set pairs and the walk on the same clones as 99/109 with the four clone-level metrics:
 
   auroc     clone-level AUROC of the clone's mean prediction for its dominant fate (as 99)
@@ -20,7 +20,7 @@ cross-fitted recalibration of 109 (logistic regression of the dominant fate on t
 prediction, 5 folds x 20 repetitions, out-of-fold); the recalibrated version is the main one. Every
 difference is oriented so that positive means better than the walk, with a paired bootstrap over clones
 (2,000 resamples, seed 97); above / below / not separated as in the paper. Pearson r is merged from
-126_pearson.py's output (cell level, the published unit). Column `group`: panel (the 48 pairs; Holm
+126_pearson.py's output (cell level, the published unit). Column `group`: panel (the 54 pairs; Holm
 over these), further (CytoTRACE kernel, Palantir, VIA, StaVia; then PBA, FateID and the held-out clonal
 estimate; added 2026-12-03), sanity (a second walk setting).
 
@@ -45,7 +45,7 @@ src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "99_calibrat
 NAMES = ast.literal_eval(src[src.index("NAMES = ") + 8: src.index("}", src.index("NAMES = ")) + 1])
 SANITY = {"cr_conn_n15_p50_d0": "kernel, other setting (n15 p50 d0)"}
 # the four further methods of Appendix E (added 2026-12-03 for Figure 2); kept out of the Holm correction,
-# which stays over the 48 pairs
+# which stays over the 54 pairs
 FURTHER = {"cr_cytotrace": "CytoTRACE kernel", "snap_palantir": "Palantir", "snap_via": "VIA",
            "snap_stavia": "StaVia", "snap_pba": "PBA", "snap_fateid": "FateID",
            "ref_heldout": "held-out clonal estimate"}   # last three: 145, 146 (added 2026-12-03)
@@ -171,7 +171,7 @@ def holm(p):
     return out
 
 
-# Holm over the 48 panel pairs, separately for each metric and version (as 118 does for AUROC)
+# Holm over the 54 panel pairs, separately for each metric and version (as 118 does for AUROC)
 R["group"] = np.where(R.method.str.startswith("kernel, other"), "sanity",
                       np.where(R.method.isin(list(FURTHER.values())), "further", "panel"))
 R["p_holm"] = np.nan
@@ -191,7 +191,7 @@ print(panel[panel.version == "raw"].groupby(["metric", "separated"]).size().unst
 print("\nabove the walk anywhere:")
 print(panel[panel.separated == "above"][["dataset", "method", "metric", "version", "gain", "lo", "hi", "p_boot",
                                          "p_holm"]].round(4).to_string(index=False))
-print("\nafter Holm over the 48 pairs (main versions): above / below")
+print("\nafter Holm over the 54 pairs (main versions): above / below")
 for met in ("auroc", "pearson", "brier", "accuracy", "tv"):
     x = main[main.metric == met]
     print("  %-8s above %d, below %d" % (met, ((x.separated == "above") & (x.p_holm < 0.05)).sum(),

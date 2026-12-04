@@ -183,6 +183,23 @@ s_ct_kernels () {
   mt $PY -s "$CODE/96_conn_kernel.py" "$CTR_H5" "$FCTR" --modes all,pseudotime
 }
 
+# CellRank's three velocity kernels on CellTag-multi (Figure 2; added 2026-12-04). The deposited matrices carry
+# no splicing layer, so the authors' reads are counted again: the matrices' reference from 10x's archive and a
+# STAR index (147_ctm_ref.sh), the 30 RNA libraries from NCBI's public S3 mirror (about 430 GB, one library
+# at a time through RAM disk, $SHM, default /dev/shm/ctm_velo; up to about 300 GB of it for the largest
+# library), STARsolo Gene + Velocyto on the reads of the authors' cells (147_ctm_splice_quant.sh, 147a, 147b),
+# then the kernels as on LARRY (148). STAR 2.7.11b and sra-tools 3.1.1 from bioconda.
+ALIGN_ENV=${ALIGN_ENV:-$ROOT/ext/env_align}
+s_ct_velo_install () {
+  [ -x "$ALIGN_ENV/bin/STAR" ] || conda create -y -q -p "$ALIGN_ENV" --override-channels -c conda-forge -c bioconda     star=2.7.11b sra-tools=3.1.1
+}
+s_ct_velo () {
+  ROOT=$ROOT ALIGN_ENV=$ALIGN_ENV PY=$PY bash "$CODE/147_ctm_ref.sh"
+  ROOT=$ROOT ALIGN_ENV=$ALIGN_ENV PY=$PY bash "$CODE/147_ctm_splice_quant.sh" "$CODE/147_ctm_runs.tsv"
+  mt $PY -s "$CODE/148_ctm_velocity.py" "$CTM_H5" "$FCTM" "$OUT/ctm_velo/solo" "$CODE/147_ctm_runs.tsv" hsc "$DATA/ctmulti"
+  mt $PY -s "$CODE/148_ctm_velocity.py" "$CTR_H5" "$FCTR" "$OUT/ctm_velo/solo" "$CODE/147_ctm_runs.tsv" reprog "$DATA/ctmulti"
+}
+
 # Optimal transport (StationaryOT, Waddington-OT, moscot; script defaults) and CellRank's
 # real-time kernel (moscot couplings, unbalanced tau_a 0.95) on the three data sets.
 # Reprogramming StationaryOT at the doubled tolerance (Appendix A; run_ctr_statot2.sh).
@@ -473,7 +490,7 @@ s_learned_control () {
   gpu mt $OT_PY -s "$CODE/119_learned_control.py" "$OUT/learned_control119.csv" --device cuda:0
 }
 
-# Section 3.2: bootstrap p-values of the 48 gains and Holm's correction over them (118).
+# Section 3.2: bootstrap p-values of the 54 gains and Holm's correction over them (118).
 s_multiplicity () {
   OMP_NUM_THREADS=1 $PY -s "$CODE/118_multiplicity.py" "$FALL" "$LAB" "$FCTM" "$FCTR" \
     "$OUT/calibrated_table.csv" "$OUT/multiplicity118.csv"
@@ -554,7 +571,7 @@ s_fields () {
     "$OUT/mechanism_sim_noise.csv" "$OUT/mechanism_sim_wrong.csv" "$OUT/resolution.csv" "$OUT/fig_below.pdf"
 }
 
-# The 48 pairs, and the four further methods (Figure 2; added 2026-12-03), on the five metrics of published
+# The 54 pairs, and the four further methods (Figure 2; added 2026-12-03), on the five metrics of published
 # fate benchmarks (Section 3.2, Figure 2; Appendix C, Tables 6 and 7; added 2026-12-02): AUROC, Brier score, accuracy and total variation with and without
 # recalibration (137, with Pearson r from 126), the tables (138), the walk's band over its settings (139);
 # the squared error against the fate share beside total variation, on two fates (140, Appendix C) and on
@@ -589,6 +606,8 @@ run_stage LARRY_KERNELS    "connectivity kernel, 18 settings; day-2-only graph" 
 run_stage CTM_BUILD        "CellTag-multi haematopoiesis (95)"                    s_ctm_build
 run_stage CTR_BUILD        "CellTag-multi reprogramming (95b)"                    s_ctr_build
 run_stage CT_KERNELS       "CellTag-multi kernels and pseudotime kernel (96)"     s_ct_kernels
+run_stage CT_VELO_INSTALL  "STAR and sra-tools environment (bioconda)"           s_ct_velo_install
+run_stage CT_VELO          "CellTag-multi splicing layer, velocity kernels (147, 148)" s_ct_velo
 run_stage OT_ARMS          "optimal transport and real-time kernel (41)"          s_ot_arms
 run_stage PRESCIENT_ARMS   "PRESCIENT (43)"                                       s_prescient_arms
 run_stage FLOW_MATCHING    "OT-CFM and SB-CFM (94)"                               s_flow_matching
@@ -603,7 +622,7 @@ run_stage SCORE            "fate shares (51) and CellTag-multi scores (97)"     
 run_stage SIMULATION       "simulated positive control (98)"                      s_simulation
 run_stage LEARNED_CONTROL  "learned-model pipeline on simulated snapshots (119)"  s_learned_control
 run_stage TABLE_GAIN       "gain over the kernel, three data sets (99)"           s_table_gain
-run_stage MULTIPLICITY     "Holm correction over the 48 gains (118)"              s_multiplicity
+run_stage MULTIPLICITY     "Holm correction over the 54 gains (118)"              s_multiplicity
 run_stage INCREMENT        "increment over the kernel (104, 104b)"                s_increment
 run_stage BRIER            "Brier score, raw and recalibrated (109)"              s_brier
 run_stage FIG_CONCEPT      "Figure 1 (113)"                                       s_fig_concept

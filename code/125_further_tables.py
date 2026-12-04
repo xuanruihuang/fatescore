@@ -49,7 +49,7 @@ rows = [
     (r"\emph{Learned models without the real days}", None),
     ("OT-CFM, shuffled days", "snap_otcfm_g50k_shufday"),
     ("SB-CFM, shuffled days", "snap_sbcfm_g50k_shufday"),
-    ("no motion (read out where it stands)", "snap_nomotion"),
+    ("no motion (classified where it stands)", "snap_nomotion"),
 ]
 L = []
 L.append(r"\begin{table}[h]")
@@ -105,7 +105,7 @@ L.append(r"\centering")
 L.append(r"\footnotesize")
 L.append(r"\setlength{\tabcolsep}{4pt}")
 L.append(r"\caption{Direct contrasts on the same clones (AUROC difference, 95\% paired bootstrap). "
-         r"No motion: the early cell read out where it stands.}")
+         r"No motion: the early cell classified where it stands.}")
 L.append(r"\label{tab:contrasts}")
 L.append(r"\begin{tabular}{@{}llll@{}}")
 L.append(r"\toprule")

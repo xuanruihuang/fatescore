@@ -1,5 +1,6 @@
-"""Multiplicity check for the main table: a two-sided bootstrap p-value for each of the 48
-method-data set gains over the walk, and Holm's correction over all 48.
+"""Multiplicity check for the main table: a two-sided bootstrap p-value for each of the 54
+method-data set gains over the walk (48 until 2026-12-04, when 148 added the velocity kernels on
+CellTag-multi), and Holm's correction over all 54.
 
 The gains and their paired bootstrap over clones are recomputed exactly as in the main table
 (LARRY as in 99_calibrated_table.py, from the neutrophil-versus-monocyte shares of feat_all/nm_*;

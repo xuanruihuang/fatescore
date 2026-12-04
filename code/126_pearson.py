@@ -14,7 +14,7 @@ Pearson r over task cells (the unit of the published LARRY benchmark). Paired bo
 (2,000 resamples, seed 97): each resample draws clones with replacement and weights every task cell
 by its clone's count; the gain is r(method) - r(walk) in each resample. Minimum detectable difference
 0.714 x interval width; two-sided bootstrap p-value (at least 1/2,000, as 117 and 118) for Holm over
-the panel's 48 pairs. Walk band: r
+the panel's 54 pairs. Walk band: r
 at its 18 graph settings. Also printed: the cell-level Spearman correlation (point estimate) and the
 quartiles of the walk's predictions, which explain where Pearson and AUROC part.
 
