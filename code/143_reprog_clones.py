@@ -32,7 +32,8 @@ CTR, OUT = sys.argv[1:3]
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "99_calibrated_table.py"),
            encoding="utf-8").read()
 NAMES = ast.literal_eval(src[src.index("NAMES = ") + 8: src.index("}", src.index("NAMES = ")) + 1])
-LEARNED = ["PRESCIENT", "OT-CFM", "SB-CFM", "scNODE", "scIMF", "PI-SDE", "MIOFlow", "USB", "PACE"]
+LEARNED = ["PRESCIENT", "OT-CFM", "SB-CFM", "scNODE", "scIMF", "PI-SDE", "MIOFlow", "USB", "PACE",
+           "scDiffEq"]   # scDiffEq added 2026-12-05
 
 
 def logit(p):

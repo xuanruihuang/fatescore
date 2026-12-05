@@ -107,7 +107,7 @@ for r in range(3):
 bar(ax, 0.64, "absorption probability")
 fs.panel(ax, "b", "the walk ignores direction")
 
-# (c) data: gain over the walk, 54 pairs, coloured by family
+# (c) data: gain over the walk, 78 pairs, coloured by family
 ax = fig.add_subplot(gs[2])
 T = pd.read_csv(TAB)
 order = ["LARRY", "CellTag-multi haematopoiesis", "CellTag-multi reprogramming"]

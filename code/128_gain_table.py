@@ -1,4 +1,4 @@
-"""LaTeX table of the 54 method-data set AUROC gains of Fig. 2 (main.tex, Appendix "Scoring tool and statistics").
+"""LaTeX table of the method-data set AUROC gains of Fig. 2 (main.tex, Appendix "Scoring tool and statistics").
 
 Reads out/calibrated_table.csv (99_calibrated_table.py) and writes gain_table.tex, pasted into main.tex
 unchanged, so that the counts in the text (below, not separated, minimum detectable differences) can
@@ -16,13 +16,18 @@ SETS = ["LARRY", "CellTag-multi haematopoiesis", "CellTag-multi reprogramming"]
 ORDER = [("StationaryOT", "StationaryOT"), ("Waddington-OT", "Waddington-OT"), ("CoSpar", "CoSpar"),
          ("moscot", "moscot"), ("PI-SDE", "PI-SDE"), ("PRESCIENT", "PRESCIENT"), ("OT-CFM", "OT-CFM"),
          ("SB-CFM", "SB-CFM"), ("scNODE", "scNODE"), ("MIOFlow", "MIOFlow"), ("PACE", "PACE"),
-         ("scIMF", "scIMF"), ("USB", "USB"), ("CellRank real-time kernel", "real-time kernel"),
-         ("CellRank velocity kernel (dynamical)", "velocity kernel"),
+         ("scIMF", "scIMF"), ("USB", "USB"), ("scDiffEq", "scDiffEq"),
+         # RNA velocity, each through CellRank's velocity kernel (all but the first three added 2026-12-05)
+         ("CellRank velocity kernel (dynamical)", "scVelo dynamical"),
+         ("CellRank velocity kernel (steady state)", "scVelo steady state"),
+         ("CellRank velocity kernel (stochastic)", "scVelo stochastic"),
+         ("veloVI", "veloVI"), ("Pyro-Velocity", "Pyro-Velocity"), ("UniTVelo", "UniTVelo"),
+         ("VeloVAE", "VeloVAE"), ("cellDancer", "cellDancer"), ("dynamo", "dynamo"),
          ("CellRank velocity + connectivity kernel", "velocity + connectivity"),
-         ("CellRank pseudotime kernel", "pseudotime kernel"),
-         ("CellRank velocity kernel (steady state)", "velocity, steady state")]
+         ("CellRank real-time kernel", "real-time kernel"),
+         ("CellRank pseudotime kernel", "pseudotime kernel")]
 R = {(r["dataset"], r["method"]): r for r in csv.DictReader(open(SRC, encoding="utf-8"))}
-assert len(R) == 54 and all(m in [k[1] for k in R] for m, _ in ORDER)
+assert len(R) == 3 * len(ORDER) and all(m in [k[1] for k in R] for m, _ in ORDER), (len(R), 3 * len(ORDER))
 
 
 def n(x, d=3):

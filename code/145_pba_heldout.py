@@ -1,6 +1,6 @@
 """Two more rows for Figure 2 (added 2026-12-03; user: "能跑完的就自己跑了。实在不行再留空。"):
 population balance analysis (PBA), one of the three methods of the published LARRY benchmark, run here
-on every data set, and the held-out clonal estimate, the benchmark's upper bound, computed here on
+on every data set, and the held-out clonal estimate (called an upper bound by the benchmark), computed here on
 every data set.
 
 Inputs as Palantir and VIA (122_palantir_via.py): the walk's principal components, annotations and
@@ -25,7 +25,7 @@ which do not fit 50,000 cells; this reproduces their arithmetic with sparse matr
              without a sink get 0
 Fate = B on the early cells, columns the directory's terminal populations.
 
-Held-out clonal estimate (the published benchmark's upper bound, Weinreb et al. 2020: smoothed clonal
+Held-out clonal estimate (called the upper bound in the published benchmark, Weinreb et al. 2020; it is a reference that uses the clonal labels, not a bound: smoothed clonal
 fate of held-out cells): each early cell's prediction is the mean observed fate share of the clones of
 its k nearest early task cells (first 30 components, as Palantir and VIA), taken only from clones in
 other folds (5 folds over clones, 10 repetitions, predictions averaged); k from {5, 10, 20, 50} by an

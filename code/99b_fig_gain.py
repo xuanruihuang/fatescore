@@ -1,7 +1,7 @@
 """Figure 2, the benchmark: every method, every data set and every metric against the walk without
 direction (CellRank's connectivity kernel) on the same graph and terminal states, as one heatmap.
 
-Rows: the published methods of the LARRY benchmark (held-out clonal upper bound, PRESCIENT with and
+Rows: the published methods of the LARRY benchmark (held-out clonal estimate, which the benchmark called an upper bound, PRESCIENT with and
 without proliferation weights, FateID, PBA, Waddington-OT; scored only on its test cells), then every
 method run here, grouped as couplings, learned generative models, CellRank kernels and trajectory
 methods (Palantir, VIA, StaVia; Appendix E), within a group by mean AUROC gain over the three lineage
@@ -63,7 +63,8 @@ PEARSON_NAME = {"velocity kernel": "CellRank velocity kernel (dynamical)",     #
                 "velocity + connectivity": "CellRank velocity + connectivity kernel",   # kernels without the prefix
                 "pseudotime kernel": "CellRank pseudotime kernel",
                 "real-time kernel": "CellRank real-time kernel",
-                "velocity, steady state": "CellRank velocity kernel (steady state)"}
+                "velocity, steady state": "CellRank velocity kernel (steady state)",
+                "velocity, stochastic": "CellRank velocity kernel (stochastic)"}
 M = pd.read_csv(MET)
 M = M[M.group.isin(["panel", "further"])].copy()
 M["method"] = M["method"].replace(PEARSON_NAME)
@@ -76,26 +77,33 @@ KEY = {"StationaryOT": "snap_statot", "Waddington-OT": "snap_wot", "CoSpar": "sn
        "CellRank velocity + connectivity kernel": "cr_vkck", "CellRank pseudotime kernel": "cr_pseudo",
        "CellRank velocity kernel (steady state)": "cr_lad_velocity_ss", "CytoTRACE kernel": "cr_cytotrace",
        "Palantir": "snap_palantir", "VIA": "snap_via", "StaVia": "snap_stavia", "PBA": "snap_pba",
-       "FateID": "snap_fateid", "held-out clonal estimate": "ref_heldout"}
+       "FateID": "snap_fateid", "held-out clonal estimate": "ref_heldout",
+       # added 2026-12-05
+       "CellRank velocity kernel (stochastic)": "cr_velo_sto", "veloVI": "cr_velo_velovi",
+       "Pyro-Velocity": "cr_velo_pyro", "UniTVelo": "cr_velo_unitvelo", "VeloVAE": "cr_velo_velovae",
+       "cellDancer": "cr_velo_celldancer", "dynamo": "cr_velo_dynamo", "scDiffEq": "snap_scdiffeq"}
 T["method"] = T["method"].map({v: k for k, v in KEY.items()}).fillna(T["method"])
 T["dataset"] = "test"
 M = pd.concat([M, T[M.columns.intersection(T.columns)]], ignore_index=True)
 
-PUB = [("held-out upper bound", "published: held-out clonal (upper bound)"),
+PUB = [("held-out clonal estimate", "published: held-out clonal (upper bound)"),
        ("PRESCIENT, weighted", "pub:growth"), ("PRESCIENT, unweighted", "pub:none"),
        ("FateID", "published: FateID"), ("PBA", "published: PBA"), ("Waddington-OT", "published: WOT")]
-GROUPS = [("upper bound, uses the clonal labels", ["held-out clonal estimate"]),
+GROUPS = [("reference, uses the clonal labels", ["held-out clonal estimate"]),
           ("couplings", ["StationaryOT", "Waddington-OT", "CoSpar", "moscot"]),
           ("learned generative models", ["PI-SDE", "PRESCIENT", "OT-CFM", "SB-CFM", "scNODE", "MIOFlow", "PACE",
-                                         "scIMF", "USB"]),
-          ("CellRank kernels", ["CellRank real-time kernel", "CellRank velocity kernel (dynamical)",
-                                "CellRank velocity + connectivity kernel", "CellRank pseudotime kernel",
-                                "CellRank velocity kernel (steady state)", "CytoTRACE kernel"]),
+                                         "scIMF", "USB", "scDiffEq"]),
+          ("RNA velocity, through CellRank's velocity kernel",
+           ["CellRank velocity kernel (dynamical)", "CellRank velocity kernel (steady state)",
+            "CellRank velocity kernel (stochastic)", "veloVI", "Pyro-Velocity", "UniTVelo", "VeloVAE", "cellDancer",
+            "dynamo", "CellRank velocity + connectivity kernel"]),
+          ("other CellRank kernels", ["CellRank real-time kernel", "CellRank pseudotime kernel", "CytoTRACE kernel"]),
           ("trajectory and fate-bias methods", ["Palantir", "VIA", "StaVia", "PBA", "FateID"])]
-SHORT = {"CellRank real-time kernel": "real-time kernel", "CellRank velocity kernel (dynamical)": "velocity kernel",
+SHORT = {"CellRank real-time kernel": "real-time kernel", "CellRank velocity kernel (dynamical)": "scVelo dynamical",
          "CellRank velocity + connectivity kernel": "velocity + connectivity",
          "CellRank pseudotime kernel": "pseudotime kernel",
-         "CellRank velocity kernel (steady state)": "velocity, steady state"}
+         "CellRank velocity kernel (steady state)": "scVelo steady state",
+         "CellRank velocity kernel (stochastic)": "scVelo stochastic"}
 DS = [("test", "LARRY,\npublished test"), ("LARRY", "LARRY"), ("CellTag-multi haematopoiesis", "haematopoiesis"),
       ("CellTag-multi reprogramming", "reprogramming")]
 METRICS = [("auroc", "raw", "AUROC"), ("pearson", "raw", "Pearson $r$"), ("brier", "recal", "Brier score"),

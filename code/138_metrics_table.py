@@ -1,6 +1,6 @@
 """LaTeX tables for the five metrics (main text tab:metrics, appendix tab:metricsds), from 137_metrics.py.
 
-Added 2026-12-02. Counts of the 54 method--data set pairs (48 until 2026-12-04) below the walk, not separated from it and above
+Added 2026-12-02. Counts of the 78 method--data set pairs (48 until 2026-12-04, 54 until 2026-12-05) below the walk, not separated from it and above
 it, for each metric (main versions: AUROC and Pearson r as they are, Brier score, accuracy and total
 variation after recalibration), overall (main text) and by data set with the raw versions (appendix).
 Pasted into main.tex unchanged.
@@ -31,7 +31,7 @@ L = ["% main text: tab:metrics", B + "begin{tabular}{@{}lrrrr@{}}", B + "toprule
      "metric & below & n.s. & above & above, Holm " + B + B, B + "midrule"]
 for m, v, name, who in ORDER:
     x = R[(R.metric == m) & (R.version == v)]
-    assert len(x) == 54, (m, v, len(x))
+    assert len(x) == 78, (m, v, len(x))
     b, n, a = counts(x)
     ah = int(((x.separated == "above") & (x.p_holm < 0.05)).sum())
     L.append("%s & $%d$ & $%d$ & $%d$ & $%d$ %s%s" % (name, b, n, a, ah, B, B))

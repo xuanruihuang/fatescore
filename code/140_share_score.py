@@ -13,7 +13,7 @@ after two recalibrations of the prediction:
 
 Both are cross-fitted (5 folds x 20 repetitions, folds stratified on the dominant fate, out-of-fold).
 Differences are oriented so that positive means better than the walk, with a paired bootstrap over clones
-(2,000 resamples, seed 97, the resamples of 137) and Holm over the 54 pairs for each metric and
+(2,000 resamples, seed 97, the resamples of 137) and Holm over the 78 pairs (54 until 2026-12-05) for each metric and
 recalibration. Total variation after the dominant-fate recalibration reproduces 137. For every pair, it
 also gives the number of the walk's 18 graph settings it beats (as 139), and splits the difference into
 pure clones (q = 0 or 1) and mixed ones.

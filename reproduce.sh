@@ -434,6 +434,28 @@ s_pace_pick () {
   done
   $PY -s "$CODE/110b_pace_fit_pick.py" "$OUT"
 }
+# Seven further RNA velocity methods and scDiffEq (added 2026-12-05, when reviewers asked for a broader
+# comparison). Their environments go to VENV_ROOT and the shared velocity objects (149) to VF_SCRATCH, both
+# RAM-disk paths by default because the server's data disk was full; everything there is rebuilt by these
+# stages. Velocity methods: 151-156, each turned into fate by 150; scDiffEq: 157. Needs CT_VELO first.
+VENV_ROOT=${VENV_ROOT:-/dev/shm/vf_envs}
+VF_SCRATCH=${VF_SCRATCH:-/dev/shm/vf_velo}
+s_vm_install () {
+  VENV_ROOT=$VENV_ROOT bash "$CODE/install_velocity_methods.sh"
+}
+s_vm_prep () {
+  VF_SCRATCH=$VF_SCRATCH PY=$PY bash "$CODE/run_149.sh"
+}
+s_vm_runs () {
+  for SET in larry hsc reprog; do
+    for M in velovi velovae pyro; do VF_SCRATCH=$VF_SCRATCH VENV_ROOT=$VENV_ROOT bash "$CODE/run_vm.sh" $M $SET "$GPU"; done
+    for M in unitvelo dynamo celldancer; do VF_SCRATCH=$VF_SCRATCH VENV_ROOT=$VENV_ROOT bash "$CODE/run_vm.sh" $M $SET -1; done
+  done
+  grep -H "exit" "$ROOT"/logs/vm/{velovi,velovae,pyro,unitvelo,dynamo,celldancer}_*.log
+}
+s_scdiffeq () {
+  VF_SCRATCH=$VF_SCRATCH VENV_ROOT=$VENV_ROOT bash "$CODE/run_157.sh" "$GPU" "$GPU" "$GPU"
+}
 
 s_brier () {
   OMP_NUM_THREADS=4 $PY -s "$CODE/109_brier.py" "$FALL" "$LAB" "$FCTM" "$FCTR" "$OUT/brier.csv"
@@ -490,7 +512,12 @@ s_learned_control () {
   gpu mt $OT_PY -s "$CODE/119_learned_control.py" "$OUT/learned_control119.csv" --device cuda:0
 }
 
-# Section 3.2: bootstrap p-values of the 54 gains and Holm's correction over them (118).
+# Section 3.2: bootstrap p-values of the 78 gains and Holm's correction over them (118).
+s_pyro_check () {  # 158: seeds and controls of the two velocity models above the walk on LARRY (added 2026-12-06)
+  VF_SCRATCH=$VF_SCRATCH VENV_ROOT=$VENV_ROOT bash "$CODE/run_158.sh" "$GPU" "$GPU" "$GPU" "$GPU"
+  VF_SCRATCH=$VF_SCRATCH bash "$CODE/run_158_cd.sh"
+  $PY -s "$CODE/158_pyro_check.py" score "$FALL" "$LAB" "$OUT/pyro_check" "$OUT/pyro_check.csv"
+}
 s_multiplicity () {
   OMP_NUM_THREADS=1 $PY -s "$CODE/118_multiplicity.py" "$FALL" "$LAB" "$FCTM" "$FCTR" \
     "$OUT/calibrated_table.csv" "$OUT/multiplicity118.csv"
@@ -571,7 +598,7 @@ s_fields () {
     "$OUT/mechanism_sim_noise.csv" "$OUT/mechanism_sim_wrong.csv" "$OUT/resolution.csv" "$OUT/fig_below.pdf"
 }
 
-# The 54 pairs, and the four further methods (Figure 2; added 2026-12-03), on the five metrics of published
+# The 78 pairs, and the further methods (Figure 2; added 2026-12-03), on the five metrics of published
 # fate benchmarks (Section 3.2, Figure 2; Appendix C, Tables 6 and 7; added 2026-12-02): AUROC, Brier score, accuracy and total variation with and without
 # recalibration (137, with Pearson r from 126), the tables (138), the walk's band over its settings (139);
 # the squared error against the fate share beside total variation, on two fates (140, Appendix C) and on
@@ -618,11 +645,16 @@ run_stage LADDER           "deconstruction ladder on clonal fate (92, 66)"      
 run_stage COSPAR           "CoSpar state-only (107)"                              s_cospar
 run_stage USB_PACE         "USB and PACE (110)"                                   s_usb_pace
 run_stage PACE_PICK        "PACE preset chosen by fit (110b)"                     s_pace_pick
+run_stage VM_INSTALL       "environments of the further velocity methods, scDiffEq" s_vm_install
+run_stage VM_PREP          "shared velocity objects, scVelo stochastic (149, 150)" s_vm_prep
+run_stage VM_RUNS          "veloVI, VeloVAE, Pyro-Velocity, UniTVelo, dynamo, cellDancer (151-156, 150)" s_vm_runs
+run_stage SCDIFFEQ         "scDiffEq (157)"                                        s_scdiffeq
 run_stage SCORE            "fate shares (51) and CellTag-multi scores (97)"       s_score
 run_stage SIMULATION       "simulated positive control (98)"                      s_simulation
 run_stage LEARNED_CONTROL  "learned-model pipeline on simulated snapshots (119)"  s_learned_control
 run_stage TABLE_GAIN       "gain over the kernel, three data sets (99)"           s_table_gain
-run_stage MULTIPLICITY     "Holm correction over the 54 gains (118)"              s_multiplicity
+run_stage PYRO_CHECK       "seeds and controls of the two pairs above the walk (158)" s_pyro_check
+run_stage MULTIPLICITY     "Holm correction over the 78 gains (118)"              s_multiplicity
 run_stage INCREMENT        "increment over the kernel (104, 104b)"                s_increment
 run_stage BRIER            "Brier score, raw and recalibrated (109)"              s_brier
 run_stage FIG_CONCEPT      "Figure 1 (113)"                                       s_fig_concept

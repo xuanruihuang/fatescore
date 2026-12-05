@@ -36,7 +36,15 @@ PANEL = {"snap_statot": "StationaryOT", "snap_wot": "Waddington-OT", "snap_cospa
          "snap_mioflow": "MIOFlow", "snap_pace_fit": "PACE", "snap_scimf": "scIMF", "snap_usb": "USB",
          "snap_rtk_ub": "real-time kernel", "cr_velo": "velocity kernel",
          "cr_vkck": "velocity + connectivity", "cr_pseudo": "pseudotime kernel",
-         "cr_lad_velocity_ss": "velocity, steady state"}
+         "cr_lad_velocity_ss": "velocity, steady state",
+         "cr_velo_sto": "velocity, stochastic",
+         "cr_velo_velovi": "veloVI",
+         "cr_velo_pyro": "Pyro-Velocity",
+         "cr_velo_unitvelo": "UniTVelo",
+         "cr_velo_velovae": "VeloVAE",
+         "cr_velo_celldancer": "cellDancer",
+         "cr_velo_dynamo": "dynamo",
+         "snap_scdiffeq": "scDiffEq"}  # last eight added 2026-12-05 (149-157)
 FURTHER = {"cr_cytotrace": "CytoTRACE kernel", "snap_palantir": "Palantir", "snap_via": "VIA",
            "snap_stavia": "StaVia", "snap_pba": "PBA", "snap_fateid": "FateID",
            "ref_heldout": "held-out clonal estimate"}   # last three: 145, 146 (added 2026-12-03)

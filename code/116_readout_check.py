@@ -20,7 +20,8 @@ from sklearn.metrics import roc_auc_score
 OUTD, CSV = sys.argv[1:3]
 KEYS = {"snap_prescient": "PRESCIENT", "snap_otcfm_g50k": "OT-CFM", "snap_sbcfm_g50k": "SB-CFM",
         "snap_scnode": "scNODE", "snap_scimf": "scIMF", "snap_pisde": "PI-SDE", "snap_mioflow": "MIOFlow",
-        "snap_usb": "USB", "snap_pace_fit": "PACE"}
+        "snap_usb": "USB", "snap_pace_fit": "PACE",
+        "snap_scdiffeq": "scDiffEq"}  # last eight added 2026-12-05 (149-157)
 
 
 def boot(y, a, b):

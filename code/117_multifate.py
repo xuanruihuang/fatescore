@@ -38,7 +38,15 @@ METHODS = {"snap_wot": "Waddington-OT", "snap_moscot": "moscot", "snap_statot": 
            "cr_velo": "CellRank velocity kernel (dynamical)",
            "cr_lad_velocity_ss": "CellRank velocity kernel (steady state)",
            "cr_vkck": "CellRank velocity + connectivity kernel",
-           "cr_pseudo": "CellRank pseudotime kernel"}
+           "cr_pseudo": "CellRank pseudotime kernel",
+           "cr_velo_sto": "CellRank velocity kernel (stochastic)",
+           "cr_velo_velovi": "veloVI",
+           "cr_velo_pyro": "Pyro-Velocity",
+           "cr_velo_unitvelo": "UniTVelo",
+           "cr_velo_velovae": "VeloVAE",
+           "cr_velo_celldancer": "cellDancer",
+           "cr_velo_dynamo": "dynamo",
+           "snap_scdiffeq": "scDiffEq"}  # last eight added 2026-12-05 (149-157)
 if len(sys.argv) > 4:
     METHODS.update(dict(x.split("=", 1) for x in sys.argv[4].split(",")))
 CONN = ["cr_conn_n%d_p%d_d%d" % (n, p, d) for n in (15, 30, 60) for p in (15, 30, 50) for d in (0, 1)]

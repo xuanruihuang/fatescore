@@ -38,7 +38,15 @@ METHODS = {"snap_wot": "Waddington-OT", "snap_moscot": "moscot", "snap_statot": 
            "cr_vkck": "CellRank velocity + connectivity kernel",
            "cr_pseudo": "CellRank pseudotime kernel", "cr_cytotrace": "CytoTRACE kernel",
            "snap_palantir": "Palantir", "snap_via": "VIA", "snap_stavia": "StaVia",
-           REF: "Walk"}
+           REF: "Walk",
+           "cr_velo_sto": "CellRank velocity kernel (stochastic)",
+           "cr_velo_velovi": "veloVI",
+           "cr_velo_pyro": "Pyro-Velocity",
+           "cr_velo_unitvelo": "UniTVelo",
+           "cr_velo_velovae": "VeloVAE",
+           "cr_velo_celldancer": "cellDancer",
+           "cr_velo_dynamo": "dynamo",
+           "snap_scdiffeq": "scDiffEq"}  # last eight added 2026-12-05 (149-157)
 
 order = list(json.load(open(os.path.join(FD, "cellrank_log.json")))["terminal_states"].keys())
 cols = [order.index(c) for c in CLASSES]

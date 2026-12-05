@@ -12,8 +12,11 @@ BS = chr(92)
 EOL = " " + BS + BS
 SETS = ["LARRY", "CellTag-multi haematopoiesis", "CellTag-multi reprogramming"]
 ORDER = ["StationaryOT", "Waddington-OT", "CoSpar", "moscot", "PI-SDE", "PRESCIENT", "OT-CFM", "SB-CFM",
-         "scNODE", "MIOFlow", "PACE", "scIMF", "USB", "real-time kernel", "velocity kernel",
-         "velocity + connectivity", "pseudotime kernel", "velocity, steady state"]
+         "scNODE", "MIOFlow", "PACE", "scIMF", "USB", "scDiffEq", "velocity kernel", "velocity, steady state",
+         "velocity, stochastic", "veloVI", "Pyro-Velocity", "UniTVelo", "VeloVAE", "cellDancer", "dynamo",
+         "velocity + connectivity", "real-time kernel", "pseudotime kernel"]   # by family; eight added 2026-12-05
+SHOW = {"velocity kernel": "scVelo dynamical", "velocity, steady state": "scVelo steady state",
+        "velocity, stochastic": "scVelo stochastic"}   # the velocity kernel's rows named by their velocities
 FURTHER = ["CytoTRACE kernel", "Palantir", "VIA", "StaVia", "PBA", "FateID"]   # last two: 145, 146 (2026-12-03)
 REFERENCE = ["held-out clonal estimate"]                                       # 145; uses the clonal labels
 R = {(r["dataset"], r["method"]): r for r in csv.DictReader(open(SRC, encoding="utf-8"))}
@@ -31,7 +34,7 @@ def row(lab):
     for s in SETS:
         r = R.get((s, lab))
         cells += [n(r["r"]), "%s [%s, %s]" % (n(r["gain"]), n(r["lo"]), n(r["hi"]))] if r else ["--", ""]
-    return "%s & %s%s" % (lab, " & ".join(cells), EOL)
+    return "%s & %s%s" % (SHOW.get(lab, lab), " & ".join(cells), EOL)
 
 
 w = [R[(s, "StationaryOT")] for s in SETS]
@@ -55,7 +58,7 @@ L.append(BS + "midrule")
 L += [row(m) for m in ORDER]
 L.append(BS + "multicolumn{7}{@{}l}{" + BS + "emph{Further methods (Appendix~" + BS + "ref{app:further})}}" + EOL)
 L += [row(m) for m in FURTHER]
-L.append(BS + "multicolumn{7}{@{}l}{" + BS + "emph{Upper bound, uses the clonal labels}}" + EOL)
+L.append(BS + "multicolumn{7}{@{}l}{" + BS + "emph{Reference that uses the clonal labels}}" + EOL)
 L += [row(m) for m in REFERENCE if any((s_, m) in R for s_ in SETS)]
 L += [BS + "bottomrule", BS + "end{tabular}", BS + "end{table}"]
 open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(L) + "\n")

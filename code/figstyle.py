@@ -32,6 +32,10 @@ FAMILY = {
     "CellRank pseudotime kernel": "cellrank", "Real-time kernel": "cellrank",
     "Velocity kernel (dynamical)": "cellrank", "Velocity kernel (steady state)": "cellrank",
     "Velocity + connectivity kernel": "cellrank", "Pseudotime kernel": "cellrank",
+    # added 2026-12-05: velocity methods scored through CellRank's velocity kernel, and scDiffEq
+    "CellRank velocity kernel (stochastic)": "cellrank", "veloVI": "cellrank", "Pyro-Velocity": "cellrank",
+    "UniTVelo": "cellrank", "VeloVAE": "cellrank", "cellDancer": "cellrank", "dynamo": "cellrank",
+    "scDiffEq": "generative",
 }
 
 
